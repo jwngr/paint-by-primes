@@ -4,7 +4,7 @@ Turn a picture into one large probable prime. The site runs locally in the brows
 
 ## Development
 
-Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses React, TypeScript, CSS Modules and Vite. The studies in `design/` run separately on the dev server.
+Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses React, TypeScript, CSS Modules and Vite.
 
 - `npm test` runs the search engine with the real WebAssembly bindings, checks small searches against exhaustive trial division, verifies a larger result with OpenSSL, and checks the saved data and palette logic.
 - `npm run build` type-checks the project and builds the static site. Serve `dist/` at the site root. No API or environment variables are required.

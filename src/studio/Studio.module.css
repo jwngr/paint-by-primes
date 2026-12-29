@@ -4,24 +4,20 @@
 }
 .drop,
 .editor {
+  background: #edf3ff;
   margin-top: 40px;
   padding: 48px;
   border-radius: 26px;
 }
 .drop {
   border: 2px dashed #9badd1;
-  background: #edf3ff;
 }
 .drop p {
   margin: 10px auto 25px;
   font-size: 16px;
 }
 .editor {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6%;
-  text-align: left;
-  background: #edf3ff;
+  composes: columns from "../App.module.css";
   align-items: center;
 }
 .settings {
@@ -42,10 +38,6 @@
 }
 
 @media (max-width: 760px) {
-  .editor {
-    grid-template-columns: 100%;
-    gap: 36px;
-  }
   .drop,
   .editor {
     padding: 24px 16px;

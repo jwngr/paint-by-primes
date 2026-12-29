@@ -3,11 +3,9 @@
   border-top: 1px solid var(--border);
 }
 .collection {
-  margin: 52px 0 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 70px 6%;
-  text-align: left;
+  composes: columns from "../App.module.css";
+  --row-gap: 70px;
+  margin-top: 52px;
 }
 .collection article {
   min-width: 0;
@@ -20,10 +18,4 @@
   display: grid;
   place-items: center;
   height: calc(var(--frame-height) + 44px);
-}
-@media (max-width: 760px) {
-  .collection {
-    grid-template-columns: 100%;
-    gap: 36px;
-  }
 }

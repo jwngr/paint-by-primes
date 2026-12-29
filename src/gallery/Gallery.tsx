@@ -8,12 +8,9 @@ import ui from "../App.module.css";
 export type Artwork = (typeof catalog)[number];
 type Open = (art: Artwork) => void;
 
-function Exhibit({ art, open }: { art: Artwork; open: Open }) {
+function useInView() {
   const ref = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
-  const [versions, setVersions] = useState<Painting[]>();
-  const [failed, setFailed] = useState(false);
-  const [index, setIndex] = useState(0);
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => setNear(entry.isIntersecting),
@@ -22,8 +19,15 @@ function Exhibit({ art, open }: { art: Artwork; open: Open }) {
     observer.observe(ref.current!);
     return () => observer.disconnect();
   }, []);
+  return { ref, near };
+}
+
+function Exhibit({ art, open }: { art: Artwork; open: Open }) {
+  const { ref, near } = useInView();
+  const [loadState, setLoadState] = useState<Painting[] | "error">();
+  const [selection, setSelection] = useState<number>();
   useEffect(() => {
-    if (!near || versions || failed) return;
+    if (!near || loadState) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -32,20 +36,20 @@ function Exhibit({ art, open }: { art: Artwork; open: Open }) {
         });
         if (!response.ok) throw Error();
         const data: Painting[] = await response.json();
-        if (!data.length) throw Error();
-        if (!controller.signal.aborted) {
-          setIndex(data.length - 1);
-          setVersions(data);
-        }
+        if (!Array.isArray(data) || !data.length) throw Error();
+        if (!controller.signal.aborted) setLoadState(data);
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
+        if (!controller.signal.aborted) setLoadState("error");
       }
     }
     load();
     return () => controller.abort();
-  }, [art.id, near, versions, failed]);
+  }, [art.id, near, loadState]);
 
-  const data = versions?.[index];
+  const versions = Array.isArray(loadState) ? loadState : [];
+  const max = Math.max(0, versions.length - 1);
+  const index = selection ?? max;
+  const data = versions[index];
   const count = data ? data.digits.length.toLocaleString() + " digits" : "";
   return (
     <article ref={ref} id={art.id}>
@@ -53,8 +57,8 @@ function Exhibit({ art, open }: { art: Artwork; open: Open }) {
         <Viewer painting={data} title={art.title} visible={near} />
       ) : (
         <div className={styles.placeholder}>
-          {failed && (
-            <button onClick={() => setFailed(false)}>
+          {loadState === "error" && (
+            <button onClick={() => setLoadState(undefined)}>
               Retry loading artwork
             </button>
           )}
@@ -69,10 +73,10 @@ function Exhibit({ art, open }: { art: Artwork; open: Open }) {
         <input
           type="range"
           min={0}
-          max={(versions?.length ?? 1) - 1}
+          max={max}
           disabled={!data}
           value={index}
-          onChange={(e) => setIndex(e.target.valueAsNumber)}
+          onChange={(e) => setSelection(e.target.valueAsNumber)}
           aria-label={art.title + " resolution"}
           aria-valuetext={count}
         />

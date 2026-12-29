@@ -3,6 +3,7 @@ import { Viewer } from "../painting/Viewer";
 import { ink } from "../painting/render";
 import catalog from "../gallery/catalog.json";
 import type { Artwork } from "../gallery/Gallery";
+import { usePrimeSearch } from "./usePrimeSearch";
 import { pixelate } from "./pixels";
 import type { SearchMessage } from "./protocol";
 import styles from "./Studio.module.css";
@@ -134,58 +135,16 @@ function Editor({
   const [mapping, setMapping] = useState<number[]>();
   const order = mapping ?? defaultMapping(grid.pixels);
   const input = Array.from(grid.pixels, (i) => order[+i]).join("");
-  const [search, setSearch] = useState<SearchMessage>();
-  const [warning, setWarning] = useState("");
+  const { search, start, reset } = usePrimeSearch();
+  const firstColor = Number(grid.pixels[0]);
   const digits = search?.type === "result" ? search.digits : input;
   const painting = useMemo(() => ({ ...grid, digits }), [grid, digits]);
   const result = search?.type === "result";
   const busy = search?.type === "progress";
-  const worker = useRef<Worker | null>(null);
-  useEffect(() => () => worker.current?.terminate(), []);
-  function reset() {
-    worker.current?.terminate();
-    worker.current = null;
-    setSearch(undefined);
-    setWarning("");
-  }
-  function run() {
-    reset();
-    if (busy || result) return;
-    const failure: SearchMessage = {
-      type: "error",
-      message: "Search failed. Try refreshing the page.",
-    };
-    try {
-      const job = new Worker(new URL("./search.worker.ts", import.meta.url), {
-        type: "module",
-      });
-      worker.current = job;
-      setSearch({ type: "progress", checked: 0 });
-      function receive(message: SearchMessage) {
-        if (worker.current !== job) return;
-        if (message.type !== "progress") {
-          job.terminate();
-          worker.current = null;
-        }
-        setWarning("");
-        setSearch(message);
-      }
-      job.onmessage = (e: MessageEvent<SearchMessage>) => receive(e.data);
-      job.onerror = job.onmessageerror = () => receive(failure);
-      job.postMessage(input);
-    } catch {
-      reset();
-      setSearch(failure);
-    }
-  }
   function swap(i: number, digit: number) {
     const next = order.slice();
     const j = next.indexOf(digit);
     [next[i], next[j]] = [next[j], next[i]];
-    if (!next[+grid.pixels[0]]) {
-      setWarning("The first digit can’t be zero.");
-      return;
-    }
     reset();
     setMapping(next);
   }
@@ -221,15 +180,26 @@ function Editor({
               onChange={(e) => swap(i, Number(e.target.value))}
             >
               {order.map((d) => (
-                <option key={d}>{d}</option>
+                <option
+                  key={d}
+                  disabled={
+                    (i === firstColor && d === 0) ||
+                    (order[i] === 0 && d === order[firstColor])
+                  }
+                >
+                  {d}
+                </option>
               ))}
             </select>
           ))}
         </div>
         <p className={styles.status} role="status">
-          {warning || status(search, input)}
+          {status(search, input)}
         </p>
-        <button className={ui.button} onClick={run}>
+        <button
+          className={ui.button}
+          onClick={busy || result ? reset : () => start(input)}
+        >
           {busy ? "Stop search" : result ? "Back to preview" : "Find a prime"}
         </button>
       </div>

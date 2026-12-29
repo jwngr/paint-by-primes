@@ -3,7 +3,12 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { init } from "gmp-wasm/dist/mini.esm.js";
-import { findNearbyPrime } from "../src/studio/search";
+import {
+  findNearbyPrime,
+  generateCandidates,
+  rankCandidates,
+  firstProbablePrime,
+} from "../src/studio/search";
 import { samples } from "../src/animals/numbers";
 
 const { binding } = await init();
@@ -94,4 +99,30 @@ test("protecting pixels beats numerical distance, with deterministic ties", () =
   assert.equal(search("15"), "17");
   // 23 and 29 both preserve the first pixel. 23 is nearer.
   assert.equal(search("25"), "23");
+});
+
+test("the sieve keeps every single-digit prime and excludes one", () => {
+  assert.deepEqual(
+    generateCandidates(binding, "8").map((c) => c.digits),
+    ["2", "3", "5", "7"],
+  );
+});
+
+test("ranking prefers fewer edits, then later edits, then distance and positive offsets", () => {
+  const candidates = [1254, 1236, 1232, 1239, 1235, 9234, 1234, 1225].map(
+    (n) => ({ digits: String(n), offset: n - 1234 }),
+  );
+  assert.deepEqual(
+    rankCandidates("1234", candidates).map((c) => c.digits),
+    ["1234", "1235", "1236", "1232", "1239", "1254", "9234", "1225"],
+  );
+});
+
+test("primality testing respects the supplied order and reports exhaustion", () => {
+  const candidates = [561, 1105, 1729, 29, 23].map((n) => ({
+    digits: String(n),
+    offset: n - 561,
+  }));
+  assert.equal(firstProbablePrime(binding, candidates.slice(0, 3)), null);
+  assert.equal(firstProbablePrime(binding, candidates), "29");
 });

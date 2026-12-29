@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { animal, names } from "./art";
+import { Animal, animals } from "./art";
 import { samples } from "./numbers";
 import { ink } from "../painting/render";
 import { Viewer } from "../painting/Viewer";
@@ -17,7 +17,7 @@ const actions = [
 export function Animals() {
   const [selected, select] = useState(9);
   const [step, go] = useState(0);
-  const name = names[selected];
+  const { name } = animals[selected];
   const { digits, colors, prime } = samples[selected];
   const changes = Array.from(prime, (d, i) =>
     d !== digits[i] ? i : -1,
@@ -45,7 +45,7 @@ export function Animals() {
         </h1>
         <p>Each of these animals is a single, 1,452-digit prime number.</p>
         <div className={styles.animals} aria-label="Choose an animal">
-          {names.map((title, i) => (
+          {animals.map(({ name: title }, i) => (
             <a
               key={i}
               href="#story"
@@ -55,8 +55,9 @@ export function Animals() {
                 select(i);
                 go(0);
               }}
-              dangerouslySetInnerHTML={{ __html: animal(i) }}
-            />
+            >
+              <Animal digit={i} />
+            </a>
           ))}
         </div>
         <a className={styles.hint} href="#story">
@@ -65,11 +66,9 @@ export function Animals() {
       </section>
       <section className={ui.wrap + " " + styles.story} id="story">
         {step === 0 ? (
-          <div
-            key={selected}
-            className={styles.scene}
-            dangerouslySetInnerHTML={{ __html: animal(selected) }}
-          />
+          <div key={selected} className={styles.scene}>
+            <Animal digit={selected} />
+          </div>
         ) : (
           <div key={step} className={styles.scene}>
             <Viewer

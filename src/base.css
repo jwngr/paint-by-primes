@@ -21,8 +21,13 @@
   box-sizing: border-box;
 }
 :root {
-  background: #fffdf6;
-  color: #251e1a;
+  --frame-height: clamp(280px, 35vw, 460px);
+  --story-height: 350px;
+  --ink: #251e1a;
+  --paper: #fffdf6;
+  --control-border: 1px solid #251e1a42;
+  background: var(--paper);
+  color: var(--ink);
   font:
     17px DM,
     sans-serif;
@@ -109,7 +114,7 @@ select {
   font-weight: 650;
 }
 option {
-  color: #251e1a;
+  color: var(--ink);
   background: white;
 }
 h3 {
@@ -121,9 +126,6 @@ h3 {
     scroll-behavior: smooth;
   }
 }
-:root {
-  --frame-height: clamp(280px, 35vw, 460px);
-}
 label:has(input[type="range"]) {
   display: block;
   margin: 28px 0 18px;
@@ -133,6 +135,7 @@ label:has(input[type="range"]) {
 @media (max-width: 760px) {
   :root {
     --frame-height: 320px;
+    --story-height: 240px;
   }
   h1 {
     font-size: clamp(38px, 9vw, 54px);

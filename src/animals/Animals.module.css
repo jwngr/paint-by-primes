@@ -1,3 +1,37 @@
+.hero {
+  text-align: center;
+  padding: clamp(70px, 8vw, 118px) 0 76px;
+}
+.hero p {
+  font-size: clamp(18px, 1.7vw, 23px);
+}
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: fit-content;
+  margin: auto;
+  font-weight: 600;
+}
+.hint span,
+.prev {
+  display: grid;
+  place-items: center;
+  border: var(--control-border);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  font-size: 21px;
+}
+.prev {
+  width: 48px;
+  height: 48px;
+}
+
+.hint:hover {
+  color: var(--blue);
+}
 .animals {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
@@ -8,15 +42,14 @@
   width: 100%;
   display: block;
   overflow: visible;
-  transition: transform 0.25s;
 }
 .animals a:is(:hover, :focus-visible) svg {
   transform: translateY(-10%) rotate(-5deg) scale(1.12);
 }
-:is(.animals a, .scene):is(:hover, :focus-visible) :global(.awake) {
+:is(.animals a, .scene):is(:hover, :focus-visible) .awake {
   opacity: 1;
 }
-:is(.animals a, .scene):is(:hover, :focus-visible) :global(.lid) {
+:is(.animals a, .scene):is(:hover, :focus-visible) .lid {
   opacity: 0;
 }
 .story {
@@ -31,11 +64,12 @@
 }
 .scene {
   display: grid;
+  grid-template-columns: 100%;
   justify-items: center;
   min-width: 0;
 }
 .scene svg {
-  height: 350px;
+  height: var(--story-height);
   max-width: 100%;
 }
 .lesson h2 {
@@ -99,61 +133,13 @@ mark {
     gap: 24px;
     border-radius: 22px;
   }
-  .scene svg {
-    height: 240px;
-  }
   .explanation {
     font-size: 16px;
   }
   .steps {
     margin: 16px 0;
   }
-}
-.scene {
-  grid-template-columns: 100%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .animals svg {
-    transition: none;
-  }
-}
-.hero {
-  text-align: center;
-  padding: clamp(70px, 8vw, 118px) 0 76px;
-}
-.hero p {
-  font-size: clamp(18px, 1.7vw, 23px);
-}
-.hint {
-  justify-content: center;
-  gap: 12px;
-  width: fit-content;
-  margin: auto;
-  font-weight: 600;
-}
-.hint span,
-.prev {
-  display: grid;
-  place-items: center;
-  border: 1px solid #251e1a42;
-  border-radius: 50%;
-  width: 38px;
-  height: 38px;
-  font-size: 21px;
-}
-.prev {
-  width: 48px;
-  height: 48px;
-}
 
-.hint {
-  display: flex;
-  align-items: center;
-}
-.hint:hover {
-  color: var(--blue);
-}
-@media (max-width: 760px) {
   .hero {
     padding: 52px 0 44px;
   }
@@ -166,6 +152,9 @@ mark {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .animals svg {
+    transition: transform 0.25s;
+  }
   .scene {
     animation: appear 0.35s;
   }

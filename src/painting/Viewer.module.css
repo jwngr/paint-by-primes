@@ -19,7 +19,7 @@
   height: 100%;
 }
 .compact .viewport {
-  height: 350px;
+  height: var(--story-height);
   background: none;
 }
 .tools {
@@ -35,7 +35,7 @@
 .tools button:nth-child(-n + 3) {
   display: grid;
   place-items: center;
-  border: 1px solid #251e1a42;
+  border: var(--control-border);
   border-radius: 50%;
   width: 32px;
   height: 32px;
@@ -68,9 +68,6 @@
   }
 }
 @media (max-width: 760px) {
-  .compact .viewport {
-    height: 240px;
-  }
   .compact .tools button:nth-child(n + 4) {
     margin: 0 2px;
   }

@@ -32,7 +32,7 @@ function App() {
         <Studio source={source} onChoose={choose} />
         <Gallery open={choose} />
       </main>
-      <footer className={ui.wrap} id="inspiration">
+      <footer className={ui.footer} id="inspiration">
         <div>
           <small>Inspiration</small>
           <h2>Where it started</h2>

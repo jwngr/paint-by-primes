@@ -23,7 +23,8 @@ function primesUpTo(limit: number) {
 function getSearchBounds(input: string) {
   const n = BigInt(input);
   const first = 10n ** BigInt(input.length - 1);
-  const low = first - n,
+  // The smallest one-digit prime candidate is 2.
+  const low = (first === 1n ? 2n : first) - n,
     high = 10n * first - 1n - n;
   return {
     min: low < -SEARCH_RADIUS ? -SEARCH_RADIUS : Number(low),
@@ -31,11 +32,12 @@ function getSearchBounds(input: string) {
   };
 }
 
-export function findNearbyPrime(
+type Candidate = { digits: string; offset: number };
+
+export function generateCandidates(
   gmp: GMPFunctions,
   input: string,
-  onProgress: (checked: number) => void = () => {},
-) {
+): Candidate[] {
   if (input.length > maxDigits || !/^[1-9][0-9]*$/.test(input))
     throw new RangeError(
       "Expected 1 to " + maxDigits + " digits without a leading zero.",
@@ -67,7 +69,7 @@ export function findNearbyPrime(
       }
     }
 
-    const candidates = [];
+    const candidates: Candidate[] = [];
     for (let offset = min; offset <= max; offset++) {
       if (composite[offset - min]) continue;
 
@@ -78,24 +80,45 @@ export function findNearbyPrime(
       }
 
       const digits = gmp.mpz_to_string(candidate, 10);
-      let edits = 0;
-      for (let index = 0; index < input.length; index++) {
-        if (digits[index] !== input[index]) edits++;
-      }
-      candidates.push({ offset, digits, edits });
+      candidates.push({ offset, digits });
     }
+    return candidates;
+  } finally {
+    gmp.mpz_clear(start);
+    gmp.mpz_clear(candidate);
+    gmp.mpz_t_free(start);
+    gmp.mpz_t_free(candidate);
+  }
+}
 
-    candidates.sort((a, b) => {
-      if (a.edits !== b.edits) return a.edits - b.edits;
-      // At the first differing edit, prefer the candidate preserving that pixel.
-      for (let i = 0; i < input.length; i++) {
-        if (a.digits[i] === b.digits[i]) continue;
-        if (a.digits[i] === input[i]) return -1;
-        if (b.digits[i] === input[i]) return 1;
-      }
-      return Math.abs(a.offset) - Math.abs(b.offset) || b.offset - a.offset;
-    });
+export function rankCandidates(input: string, candidates: Candidate[]) {
+  const ranked = candidates.map(({ digits, offset }) => {
+    let edits = 0;
+    for (let index = 0; index < input.length; index++) {
+      if (digits[index] !== input[index]) edits++;
+    }
+    return { digits, offset, edits };
+  });
+  return ranked.sort((a, b) => {
+    if (a.edits !== b.edits) return a.edits - b.edits;
+    // At the first differing edit, prefer the candidate preserving that pixel.
+    for (let i = 0; i < input.length; i++) {
+      if (a.digits[i] === b.digits[i]) continue;
+      if (a.digits[i] === input[i]) return -1;
+      if (b.digits[i] === input[i]) return 1;
+    }
+    return Math.abs(a.offset) - Math.abs(b.offset) || b.offset - a.offset;
+  });
+}
 
+export function firstProbablePrime(
+  gmp: GMPFunctions,
+  candidates: Candidate[],
+  onProgress: (checked: number) => void = () => {},
+) {
+  const candidate = gmp.mpz_t();
+  gmp.mpz_init(candidate);
+  try {
     let checked = 0;
     let lastUpdate = performance.now();
     for (const { digits } of candidates) {
@@ -114,9 +137,16 @@ export function findNearbyPrime(
 
     return null;
   } finally {
-    gmp.mpz_clear(start);
     gmp.mpz_clear(candidate);
-    gmp.mpz_t_free(start);
     gmp.mpz_t_free(candidate);
   }
+}
+
+export function findNearbyPrime(
+  gmp: GMPFunctions,
+  input: string,
+  onProgress: (checked: number) => void = () => {},
+) {
+  const candidates = generateCandidates(gmp, input);
+  return firstProbablePrime(gmp, rankCandidates(input, candidates), onProgress);
 }
