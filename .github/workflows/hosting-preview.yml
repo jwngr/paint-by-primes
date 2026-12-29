@@ -18,6 +18,9 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      url: ${{ steps.publish.outputs.url }}
+      expires: ${{ steps.publish.outputs.expires }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -43,5 +46,48 @@ jobs:
               exit 1
             }
           url=$(jq -er '.result["paint-by-primes-dev"].url' "$RUNNER_TEMP/preview.json")
+          expires=$(jq -er '.result["paint-by-primes-dev"].expireTime' "$RUNNER_TEMP/preview.json")
+          [[ "$url" =~ ^https://paint-by-primes-dev--pr-${{ github.event.number }}-[a-z0-9-]+\.web\.app$ ]]
+          [[ "$expires" =~ ^[0-9TZ:.-]+$ ]]
           echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "expires=$expires" >> "$GITHUB_OUTPUT"
           echo "[Open Firebase preview]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+  comment:
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update preview comment
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+        env:
+          PREVIEW_URL: ${{ needs.preview.outputs.url }}
+          PREVIEW_EXPIRES: ${{ needs.preview.outputs.expires }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const { number: issue_number, head } = context.payload.pull_request;
+            const marker = '<!-- paint-by-primes-preview -->';
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const previous = comments.findLast(comment =>
+              comment.user?.login === 'github-actions[bot]' && comment.body?.includes(marker)
+            );
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: issue_number });
+            if (pr.state !== 'open' || pr.head.sha !== head.sha) {
+              core.info('Skipping preview comment for a closed or outdated pull request.');
+              return;
+            }
+            const expires = new Date(process.env.PREVIEW_EXPIRES).toUTCString();
+            const body = [
+              `[Open preview](${process.env.PREVIEW_URL}) · ${head.sha.slice(0, 7)}`,
+              `Expires ${expires}.`,
+              marker,
+            ].join('\n\n');
+            if (previous) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: previous.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
