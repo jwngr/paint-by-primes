@@ -5,3 +5,13 @@ npm-debug.log
 
 dist/
 output/playwright/
+
+.env
+.env.local
+.env.*.local
+
+# Old checkouts can still contain local credentials and saved uploads.
+/server/resources/serviceAccount.json
+/server/resources/results.sqlite*
+/website/src/firebaseConfig.json
+/website/.firebase/

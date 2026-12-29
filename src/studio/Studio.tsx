@@ -21,7 +21,12 @@ export function Studio({
 }) {
   const file = useRef<HTMLInputElement>(null);
   const section = useRef<HTMLElement>(null);
-  const [image, setImage] = useState<HTMLImageElement>();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [accepted, setAccepted] = useState<{
+    image: HTMLImageElement;
+    title: string;
+    revision: number;
+  }>();
   const [error, setError] = useState(false);
   useEffect(() => {
     if (!source) return;
@@ -31,18 +36,23 @@ export function Studio({
       source instanceof File ? URL.createObjectURL(source) : source.src;
     next.src = url;
     setError(false);
-    setImage(undefined);
     next
       .decode()
       .then(() => {
         if (!active) return;
         const aspect = next.naturalWidth / next.naturalHeight;
         if (!(aspect >= 0.1 && aspect <= 10)) throw Error();
-        setImage(next);
+        setAccepted((previous) => ({
+          image: next,
+          title: source instanceof File ? source.name : source.title,
+          revision: (previous?.revision ?? 0) + 1,
+        }));
       })
       .catch(() => {
         if (active) setError(true);
       });
+    if (!(source instanceof File))
+      heading.current?.focus({ preventScroll: true });
     section.current?.scrollIntoView();
     return () => {
       active = false;
@@ -65,7 +75,9 @@ export function Studio({
       }}
     >
       <small>Make your own</small>
-      <h2>Paint a prime</h2>
+      <h2 ref={heading} tabIndex={-1}>
+        Paint a prime
+      </h2>
       <p>Choose a picture. Everything stays in your browser.</p>
       <input
         type="file"
@@ -78,10 +90,17 @@ export function Studio({
           e.target.value = "";
         }}
       />
-      {image && source ? (
+      {error && (
+        <p role="alert">
+          Couldn’t open that image. Choose a valid picture with an aspect ratio
+          up to 10∶1.
+        </p>
+      )}
+      {accepted ? (
         <Editor
-          image={image}
-          title={source instanceof File ? source.name : source.title}
+          key={accepted.revision}
+          image={accepted.image}
+          title={accepted.title}
           browse={browse}
         />
       ) : (
@@ -90,11 +109,7 @@ export function Studio({
             Choose an image
           </button>
           <p role="status">
-            {error
-              ? "Try a different image, up to a 10∶1 aspect ratio."
-              : source
-                ? "Loading image…"
-                : "or drop it here"}
+            {source && !error ? "Loading image…" : "or drop it here"}
           </p>
           <button className={ui.link} onClick={() => onChoose(wave)}>
             Try The Great Wave
@@ -136,27 +151,32 @@ function Editor({
   function run() {
     reset();
     if (busy || result) return;
-    const job = new Worker(new URL("./search.worker.ts", import.meta.url), {
-      type: "module",
-    });
-    worker.current = job;
-    setSearch({ type: "progress", checked: 0 });
-    function receive(message: SearchMessage) {
-      if (worker.current !== job) return;
-      if (message.type !== "progress") {
-        job.terminate();
-        worker.current = null;
-      }
-      setWarning("");
-      setSearch(message);
-    }
-    job.onmessage = (e: MessageEvent<SearchMessage>) => receive(e.data);
-    job.onerror = () =>
-      receive({
-        type: "error",
-        message: "Search failed. Try refreshing the page.",
+    const failure: SearchMessage = {
+      type: "error",
+      message: "Search failed. Try refreshing the page.",
+    };
+    try {
+      const job = new Worker(new URL("./search.worker.ts", import.meta.url), {
+        type: "module",
       });
-    job.postMessage(input);
+      worker.current = job;
+      setSearch({ type: "progress", checked: 0 });
+      function receive(message: SearchMessage) {
+        if (worker.current !== job) return;
+        if (message.type !== "progress") {
+          job.terminate();
+          worker.current = null;
+        }
+        setWarning("");
+        setSearch(message);
+      }
+      job.onmessage = (e: MessageEvent<SearchMessage>) => receive(e.data);
+      job.onerror = job.onmessageerror = () => receive(failure);
+      job.postMessage(input);
+    } catch {
+      reset();
+      setSearch(failure);
+    }
   }
   function swap(i: number, digit: number) {
     const next = order.slice();

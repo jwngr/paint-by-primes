@@ -24,4 +24,4 @@ Each exhibit fetches its data when it comes within 120 CSS pixels of the viewpor
 
 ## Distribution
 
-The search worker bundles the mini build of gmp-wasm 1.3.2, including GNU MP 6.3.0. The site links to notices, licenses, sources and rebuild instructions in `public/licenses/`. Keep the application source link available for the deployed version and update the notices when changing dependencies.
+The search worker bundles the mini build of gmp-wasm 1.3.2, including GNU MP 6.3.0. The site links to notices, licenses, sources and rebuild instructions at `/licenses/`. Build releases from a clean Git checkout so the application source link points to the deployed commit. Builds without Git use `GITHUB_SHA` when available and otherwise link to the repository. Update the notices when changing dependencies.

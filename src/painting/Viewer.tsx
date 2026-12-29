@@ -58,6 +58,13 @@ export function Viewer({
     if (visible) paint();
   }, [painting, visible, view, letters, highlights, compact]);
 
+  function panBy(dx: number, dy: number) {
+    const rect = frame.current!.getBoundingClientRect();
+    setView((v) =>
+      clampView(painting, rect, { ...v, x: v.x + dx, y: v.y + dy }),
+    );
+  }
+
   function zoomBy(factor: number, x = 0, y = 0) {
     const rect = frame.current!.getBoundingClientRect();
     setView((old) => {
@@ -91,8 +98,33 @@ export function Viewer({
         ref={frame}
         className={styles.viewport}
         data-zoomed={view.zoom > 1}
+        role="group"
+        tabIndex={view.zoom > 1 ? 0 : undefined}
+        aria-label={
+          view.zoom > 1 ? title + ". Use the arrow keys to pan." : title
+        }
+        onKeyDown={(e) => {
+          if (view.zoom === 1 || e.altKey || e.metaKey || e.ctrlKey) return;
+          switch (e.key) {
+            case "ArrowLeft":
+              panBy(64, 0);
+              break;
+            case "ArrowRight":
+              panBy(-64, 0);
+              break;
+            case "ArrowUp":
+              panBy(0, 64);
+              break;
+            case "ArrowDown":
+              panBy(0, -64);
+              break;
+            default:
+              return;
+          }
+          e.preventDefault();
+        }}
         onPointerDown={(e) => {
-          if (view.zoom === 1) return;
+          if (view.zoom === 1 || !e.isPrimary) return;
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { x: e.clientX, y: e.clientY };
         }}
@@ -102,10 +134,7 @@ export function Viewer({
           const dx = e.clientX - drag.current.x,
             dy = e.clientY - drag.current.y;
           drag.current = { x: e.clientX, y: e.clientY };
-          const rect = e.currentTarget.getBoundingClientRect();
-          setView((v) =>
-            clampView(painting, rect, { ...v, x: v.x + dx, y: v.y + dy }),
-          );
+          panBy(dx, dy);
         }}
         onLostPointerCapture={() => (drag.current = null)}
       >
