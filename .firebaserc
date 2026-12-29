@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "dev": "paint-by-primes-dev",
+    "prod": "paint-by-primes-prod",
+    "default": "paint-by-primes-dev"
+  }
+}

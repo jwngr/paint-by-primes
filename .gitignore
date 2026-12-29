@@ -10,8 +10,10 @@ output/playwright/
 .env.local
 .env.*.local
 
-# Old checkouts can still contain local credentials and saved uploads.
-/server/resources/serviceAccount.json
-/server/resources/results.sqlite*
-/website/src/firebaseConfig.json
-/website/.firebase/
+# Retired checkouts may still contain private local files.
+/server/
+/website/
+
+# Hosting CLI cache and logs
+/.firebase/
+/firebase-debug*.log

@@ -9,6 +9,10 @@ Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses React, 
 - `npm test` runs the search engine with the real WebAssembly bindings, checks small searches against exhaustive trial division, verifies a larger result with OpenSSL, and checks the saved data and palette logic.
 - `npm run build` type-checks the project and builds the static site. Serve `dist/` at the site root. No API or environment variables are required.
 
+## Hosting
+
+Firebase Hosting serves `dist/`. Run `npm run build` first, then use the Firebase CLI from the repository root. The default project is `dev`. To publish to production, run `firebase deploy --only hosting --project prod`.
+
 ## How it fits together
 
 - `src/animals` owns the ten SVG characters, their 33 × 44 digit grids and the walkthrough.
