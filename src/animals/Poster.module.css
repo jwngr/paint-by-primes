@@ -4,7 +4,6 @@
   grid-template-columns: minmax(0, 1fr);
   height: clamp(570px, 100svh, 76vw);
   color: #13120f;
-  background: #e8ff32;
   overflow: clip;
 }
 .header {
@@ -204,12 +203,18 @@
 .controls button:active {
   scale: 0.93;
 }
-.ticker {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  font: bold clamp(16px, 1.6vw, 30px)/1.65 monospace;
-  border-block: 2px solid;
+.links {
+  display: flex;
+  justify-content: center;
+  gap: clamp(15px, 5vw, 80px);
+  font-size: clamp(12px, 3.6vw, 16px);
+  font-weight: 650;
+  margin-inline: max(3.6vw, 16px);
+  padding-block: 14px;
+  border-top: 2px solid;
+}
+.links a:hover {
+  color: var(--blue);
 }
 @media (prefers-reduced-motion: no-preference) {
   .leaving {

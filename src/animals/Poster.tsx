@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { AnimalGrid } from "./AnimalGrid";
+import { AnimalGrid, yellow } from "./AnimalGrid";
 import type { Painting } from "../painting/render";
 import { Animal, animals } from "./Animal";
 import styles from "./Poster.module.css";
@@ -127,7 +127,12 @@ export function Poster({
   }
 
   return (
-    <section class={styles.poster} ref={ref} aria-label="Animal primes">
+    <section
+      class={styles.poster}
+      style={{ background: yellow }}
+      ref={ref}
+      aria-label="Animal primes"
+    >
       <Header />
       <div class={styles.stage}>
         <Headline name={name} playing={rotating} />
@@ -154,7 +159,7 @@ export function Poster({
           >
             {revealed ? (
               <>
-                <AnimalGrid painting={painting} />
+                <AnimalGrid painting={painting} background={yellow} />
                 <span class={styles.back}>Back to art ↺</span>
               </>
             ) : (
@@ -194,9 +199,11 @@ export function Poster({
           </button>
         </div>
       </div>
-      <div class={styles.ticker} aria-hidden="true">
-        {painting.digits.slice(633)}
-      </div>
+      <nav class={styles.links} aria-label="Explore">
+        <a href="#story">How it works ↓</a>
+        <a href="#gallery">Gallery ↓</a>
+        <a href="#inspiration">Inspiration ↓</a>
+      </nav>
     </section>
   );
 }

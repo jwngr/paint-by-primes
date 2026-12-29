@@ -26,11 +26,6 @@ export function Animals() {
     <>
       <Poster digit={selected} select={choose} painting={painting} />
       <div class={ui.wrap + " " + styles.picker}>
-        <nav>
-          <a href="#story">How it works ↓</a>
-          <a href="#gallery">Gallery ↓</a>
-          <a href="#inspiration">Inspiration ↓</a>
-        </nav>
         <div id="story" ref={picker}>
           <h2 id="picker-title">Select an animal</h2>
           <div

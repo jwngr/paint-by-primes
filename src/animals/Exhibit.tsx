@@ -2,12 +2,11 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { Painting } from "../painting/render";
 import { Animal, animals } from "./Animal";
-import { AnimalGrid } from "./AnimalGrid";
+import { AnimalGrid, yellow } from "./AnimalGrid";
 import styles from "./Exhibit.module.css";
 
 const steps = ["Picture", "Pixels", "Digits", "Prime"];
 const actions = ["Pixelate", "Add digits", "Make prime", "Start again"];
-const yellow = "#e8ff32";
 
 interface Props {
   digit: number;
@@ -64,12 +63,6 @@ export function Exhibit({ digit, painting, step, go }: Props) {
   const name = animals[digit].name.toLowerCase();
   const prime = step === 3;
   const draft = { ...painting, digits: pixels };
-  const grid = prime
-    ? {
-        ...painting,
-        palette: palette.map((color) => (color === "#fff6d7" ? yellow : color)),
-      }
-    : draft;
   const changes = Array.from(digits, (d, i) =>
     pixels[i] === d ? -1 : i,
   ).filter((i) => i >= 0);
@@ -139,7 +132,8 @@ export function Exhibit({ digit, painting, step, go }: Props) {
             </PreviousFrame>
             <div class={styles.over}>
               <AnimalGrid
-                painting={grid}
+                painting={prime ? painting : draft}
+                background={prime ? yellow : undefined}
                 letters={step >= 2}
                 label={name + " · " + steps[step]}
                 highlights={prime ? changes : undefined}
