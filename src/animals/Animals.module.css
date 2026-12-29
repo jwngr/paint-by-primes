@@ -38,7 +38,7 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .animals button[aria-pressed="false"]:hover {
-    background: #f6ffad;
+    background: #ededed;
     border-color: #2637ff;
   }
 }
