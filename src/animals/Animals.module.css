@@ -1,42 +1,43 @@
-.hero {
+.picker h2 {
   text-align: center;
-  padding: clamp(70px, 8vw, 118px) 0 76px;
-}
-.hero p {
-  font-size: clamp(18px, 1.7vw, 23px);
-}
-.hint {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  width: fit-content;
-  margin: auto;
-  font-weight: 600;
-}
-.hint span,
-.prev {
-  display: grid;
-  place-items: center;
-  border: var(--control-border);
-  border-radius: 50%;
-  width: 38px;
-  height: 38px;
-  font-size: 21px;
-}
-.prev {
-  width: 48px;
-  height: 48px;
-}
-
-.hint:hover {
-  color: var(--blue);
+  font-size: clamp(30px, 3.5vw, 44px);
+  margin: 54px 0 22px;
 }
 .animals {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 1%;
-  margin: 65px 0 38px;
+  margin-bottom: 32px;
+}
+.animals button {
+  position: relative;
+  min-width: 0;
+  padding: 8%;
+  border: 2px solid transparent;
+  border-radius: 20%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .animals button[aria-pressed="false"]:hover {
+    background: #ededed;
+    border-color: #2637ff;
+  }
+}
+.animals button[aria-pressed="true"] {
+  background: #e8ff32;
+  border-color: currentColor;
+}
+.animals button[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  width: 22px;
+  line-height: 22px;
+  font-size: 15px;
+  font-weight: 800;
+  color: white;
+  background: #2637ff;
+  border-radius: 50%;
 }
 .animals svg {
   width: 100%;
@@ -50,114 +51,22 @@
 .live[data-open] .lid {
   opacity: 0;
 }
-.story {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  background: #fff6d7;
-  border-radius: 34px;
-  min-height: 540px;
-  padding: 50px 6%;
-  gap: 7%;
-}
-.scene {
-  display: grid;
-  grid-template-columns: 100%;
-  justify-items: center;
-  min-width: 0;
-}
-.scene svg {
-  height: var(--story-height);
-  max-width: 100%;
-}
-.lesson h2 {
-  font-size: clamp(36px, 4.5vw, 60px);
-}
-.explanation {
-  font-size: 19px;
-  line-height: 1.55;
-  max-width: 26em;
-}
-.key,
-.actions,
-.steps {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.key {
-  margin: 15px 0;
-}
-.key b {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  border: 1px solid #22191122;
-}
-.steps {
-  margin: 32px 0 24px;
-}
-.steps button {
-  border-top: 3px solid #27190827;
-  flex: 1;
-  padding: 9px 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #70634b;
-}
-.steps button[aria-pressed="true"] {
-  border-color: #231b14;
-  color: #231b14;
-}
-.ending {
-  font: bold 22px monospace;
-  margin-top: 12px;
-}
-mark {
-  background: #ffb42e;
-}
 @media (max-width: 760px) {
+  .picker h2 {
+    margin: 34px 0 18px;
+  }
   .animals {
     grid-template-columns: repeat(5, 1fr);
     gap: 14px 3%;
-    margin: 38px auto 26px;
+    margin: 0 auto 22px;
     max-width: 460px;
-  }
-  .story {
-    grid-template-columns: 100%;
-    padding: 25px 5%;
-    gap: 24px;
-    border-radius: 22px;
-  }
-  .explanation {
-    font-size: 16px;
-  }
-  .steps {
-    margin: 16px 0;
-  }
-
-  .hero {
-    padding: 52px 0 44px;
-  }
-  .hero p {
-    max-width: 320px;
-    margin-inline: auto;
-  }
-  .hint {
-    font-size: 15px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .scene {
-    animation: appear 0.35s;
-  }
-  @keyframes appear {
-    from {
-      opacity: 0.25;
-      scale: 0.97;
-    }
+  .animals button {
+    transition:
+      background 0.15s,
+      border-color 0.15s;
   }
 }
 .live {
@@ -167,10 +76,4 @@ mark {
 .live svg {
   display: block;
   overflow: visible;
-}
-.scene .live {
-  max-width: 100%;
-}
-.animals > * {
-  min-width: 0;
 }

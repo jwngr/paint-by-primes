@@ -13,7 +13,7 @@ Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses Preact,
 
 The editor loads when someone chooses a picture. The GMP worker loads when they start a search. The gallery loads separately as described below.
 
-Body text uses system fonts. The checked-in Fraunces subsets cover headings, the wordmark and the italic phrase “prime number”. Other characters in filenames fall back to system fonts. If you change the wordmark or italic copy, update `scripts/fonts.py` and regenerate the fonts after `npm ci`. In a Python environment with `fonttools[woff]==4.69.1` and `brotli==1.2.1`, run `python scripts/fonts.py`. Normal builds need only Node.
+Body text uses system fonts. The poster uses uppercase Anton. Fraunces covers the wordmark and section headings. Other characters in filenames fall back to system fonts. To change the font subsets, update `scripts/fonts.py` and regenerate the fonts after `npm ci`. In a Python environment with `fonttools[woff]==4.69.1` and `brotli==1.2.1`, run `python scripts/fonts.py`. Normal builds need only Node.
 
 ## Hosting
 
@@ -29,6 +29,10 @@ Run `npm run build` first, then use the Firebase CLI from the repository root. T
 - `src/gallery/catalog.json` lists the original images and credits. Each matching file in `public/art` contains precomputed paintings ordered by increasing size. The slider uses every entry, so different pieces can have different steps. The original image opens in the studio.
 
 The initial gallery uses existing outputs from the local prototype/prime-exhibit branch. The nine targets are 256, 625, 1,024, 1,600, 2,500, 3,969, 6,000, 8,000 and 12,000 digits. Actual lengths vary with aspect ratio. No searches run on page load or slider movement.
+
+## Regenerating animal grids
+
+Run `npm install --no-save playwright` and start `npm run dev`. With Chrome installed, run `node --import tsx scripts/animals.mjs http://localhost:5173` in a second terminal using the printed dev server URL. The script samples the ten resting SVGs, uses GMP to find probable primes for changed grids and recheck the rest, and writes `src/animals/numbers.ts`. Run `npm test` to check the walkthrough, particularly the seahorse example. Gallery files are independent.
 
 ## Gallery memory
 
