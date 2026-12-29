@@ -1,0 +1,33 @@
+name: Firebase production
+
+on:
+  push:
+    branches: [master]
+
+concurrency: hosting-production
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://paint-by-primes-prod.web.app
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/792967492909/locations/global/workloadIdentityPools/github/providers/production
+          service_account: hosting-production@paint-by-primes-prod.iam.gserviceaccount.com
+      - run: npx --yes firebase-tools@15.11.0 deploy --only hosting --project paint-by-primes-prod --non-interactive

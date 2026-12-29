@@ -11,7 +11,9 @@ Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses React, 
 
 ## Hosting
 
-Firebase Hosting serves `dist/`. Run `npm run build` first, then use the Firebase CLI from the repository root. The default project is `dev`. To publish to production, run `firebase deploy --only hosting --project prod`.
+Firebase Hosting serves `dist/`. GitHub Actions tests and builds each same-repository PR targeting `master` and publishes a dev preview. Open the deployment link on the PR or in the workflow summary. Previews expire seven days after the latest deployment. Pushes to `master` deploy to production after tests and build pass. Both workflows authenticate through Workload Identity Federation.
+
+Run `npm run build` first, then use the Firebase CLI from the repository root. The default project is `dev`. To publish to production, run `firebase deploy --only hosting --project prod`.
 
 ## How it fits together
 
