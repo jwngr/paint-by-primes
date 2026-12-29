@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { AnimalGrid } from "./AnimalGrid";
 import type { Painting } from "../painting/render";
 import { Animal, animals } from "./Animal";
@@ -38,6 +38,45 @@ function Header() {
   );
 }
 
+function Headline({ name, playing }: { name: string; playing: boolean }) {
+  const [words, setWords] = useState({ current: name, previous: "" });
+  useLayoutEffect(() => {
+    setWords((old) =>
+      old.current === name ? old : { current: name, previous: old.current },
+    );
+  }, [name]);
+
+  function word(text: string, leaving: boolean) {
+    return (
+      <span class={leaving ? styles.leaving : styles.entering}>
+        <span class={styles.this}>This </span>
+        <span class={styles.name}>
+          {Array.from(text, (letter, i) => (
+            <span key={i} style={{ "--stagger": i * 20 + "ms" }}>
+              {letter}
+            </span>
+          ))}
+        </span>
+      </span>
+    );
+  }
+
+  return (
+    <h1
+      aria-live={playing ? "off" : "polite"}
+      aria-label={`This ${name} is a prime`}
+    >
+      <span class={styles.line} key={words.current} aria-hidden="true">
+        {words.previous && word(words.previous, true)}
+        {word(words.current, false)}
+      </span>
+      <span class={styles.prime} aria-hidden="true">
+        is a prime
+      </span>
+    </h1>
+  );
+}
+
 export function Poster({
   digit,
   painting,
@@ -53,6 +92,7 @@ export function Poster({
   const [playing, play] = useState(
     () => !matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const rotating = playing && !revealed;
   const [visible, setVisible] = useState(false);
   const next = (offset: number) =>
     order[(order.indexOf(digit) + offset + order.length) % order.length];
@@ -75,15 +115,14 @@ export function Poster({
   }, []);
 
   useEffect(() => {
-    if (!playing || !visible || revealed) return;
+    if (!rotating || !visible) return;
     const timer = setInterval(() => {
       if (!document.hidden) select(next(1));
     }, 6000);
     return () => clearInterval(timer);
-  }, [digit, playing, visible, revealed, select]);
+  }, [digit, rotating, visible, select]);
 
   function move(offset: number) {
-    play(false);
     select(next(offset));
   }
 
@@ -91,16 +130,13 @@ export function Poster({
     <section class={styles.poster} ref={ref} aria-label="Animal primes">
       <Header />
       <div class={styles.stage}>
-        <h1 aria-live={playing ? "off" : "polite"}>
-          This <span>{name}</span> <span>is a prime.</span>
-        </h1>
+        <Headline name={name} playing={rotating} />
         <div class={styles.giant}>
           {!revealed && (
             <button
               key={digit}
               class={styles.picture}
               aria-label={"Prod the " + name.toLowerCase()}
-              onClick={() => play(false)}
             >
               <Animal digit={digit} />
             </button>
@@ -113,7 +149,6 @@ export function Poster({
                 : "See the digits of the " + name
             }
             onClick={() => {
-              play(false);
               reveal(!revealed);
             }}
           >
@@ -136,10 +171,10 @@ export function Poster({
             ←
           </button>
           <button
-            aria-label={playing ? "Pause rotation" : "Play rotation"}
+            aria-label={rotating ? "Pause rotation" : "Play rotation"}
             onClick={() => {
               reveal(false);
-              play(!playing);
+              play(!rotating);
             }}
           >
             <svg
@@ -150,18 +185,13 @@ export function Poster({
               aria-hidden="true"
             >
               <path
-                d={playing ? "M4 2h3v14H4zM11 2h3v14h-3z" : "M4 2l12 7-12 7z"}
+                d={rotating ? "M4 2h3v14H4zM11 2h3v14h-3z" : "M4 2l12 7-12 7z"}
               />
             </svg>
           </button>
           <button aria-label="Next animal" onClick={() => move(1)}>
             →
           </button>
-          <p>
-            One picture. 1,452 digits.
-            <br />
-            One enormous prime number.
-          </p>
         </div>
       </div>
       <div class={styles.ticker} aria-hidden="true">

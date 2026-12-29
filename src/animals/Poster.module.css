@@ -65,13 +65,32 @@
   text-wrap: nowrap;
   pointer-events: none;
 }
-.stage h1 span {
+.line,
+.prime,
+.name {
   display: block;
   transform-origin: left;
+}
+.line {
+  position: relative;
+}
+.name {
   transform: scaleX(0.96);
 }
-.stage h1 span:last-child {
+.name > span {
+  display: inline-block;
+  transform-origin: 50% 90%;
+}
+.prime {
   transform: scaleX(0.89);
+}
+.leaving {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+.leaving .this {
+  visibility: hidden;
 }
 .giant {
   position: absolute;
@@ -185,14 +204,6 @@
 .controls button:active {
   scale: 0.93;
 }
-.controls p {
-  margin: 0 0 0 1vw;
-  font-size: clamp(14px, 1.33vw, 25px);
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  color: inherit;
-  line-height: 1.2;
-}
 .ticker {
   min-width: 0;
   overflow: hidden;
@@ -201,6 +212,36 @@
   border-block: 2px solid;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .leaving {
+    display: block;
+  }
+  .leaving .name > span {
+    animation: sweep 0.2s ease-in var(--stagger, 0ms) both;
+  }
+  .leaving + .entering .name > span {
+    animation: hop 0.42s ease-out calc(340ms + var(--stagger, 0ms)) both;
+  }
+  @keyframes sweep {
+    35% {
+      transform: scale(1.06, 0.9);
+    }
+    to {
+      transform: translate(-0.28em, -0.2em) rotate(-16deg) scale(0.65);
+      opacity: 0;
+    }
+  }
+  @keyframes hop {
+    from {
+      transform: translate(0.32em, 0.08em) rotate(14deg) scale(0.65);
+      opacity: 0;
+    }
+    60% {
+      transform: translateY(-0.045em) rotate(-3deg) scale(1.02);
+    }
+    80% {
+      transform: scale(1.04, 0.96);
+    }
+  }
   .picture {
     animation: arrive 0.38s ease-out;
   }
@@ -248,15 +289,14 @@
   .stage h1 {
     font-size: min(16.6vw, max(62px, 10svh));
     text-align: center;
-    justify-self: center;
+    width: 100%;
     transform: scaleX(0.96);
   }
-  .stage h1 span {
+  .name {
     display: inline;
     transform: none;
   }
-  .stage h1 span:last-child {
-    display: block;
+  .prime {
     transform: none;
   }
   .giant {
@@ -278,16 +318,17 @@
     gap: 5px;
     margin: 0;
   }
-  .controls p {
-    font-size: clamp(12px, 3.45vw, 18px);
-    margin-left: 1.5vw;
-  }
 }
-@media (max-width: 370px) {
-  .controls button {
-    width: 34px;
+@media (prefers-reduced-motion: no-preference) and ((max-aspect-ratio: 1/1) or (max-width: 700px)) {
+  .this {
+    display: inline-block;
+    margin-right: 0.15em;
   }
-  .controls p {
-    font-size: 11px;
+  .leaving .this {
+    visibility: visible;
+    animation: sweep 0.2s ease-in var(--stagger, 0ms) both;
+  }
+  .leaving + .entering .this {
+    animation: hop 0.42s ease-out calc(340ms + var(--stagger, 0ms)) both;
   }
 }
