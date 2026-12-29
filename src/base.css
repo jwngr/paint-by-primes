@@ -1,20 +1,20 @@
 @font-face {
   font-family: Fraunces;
-  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2");
-  font-weight: 100 900;
+  src: url("./fonts/fraunces-normal.woff2");
+  font-weight: 560;
   font-display: swap;
 }
 @font-face {
   font-family: Fraunces;
-  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2");
-  font-weight: 100 900;
+  src: url("./fonts/fraunces-italic.woff2");
   font-style: italic;
+  font-weight: 500;
   font-display: swap;
 }
 @font-face {
-  font-family: DM;
-  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2");
-  font-weight: 100 900;
+  font-family: Fraunces;
+  src: url("./fonts/fraunces-brand.woff2");
+  font-weight: 680;
   font-display: swap;
 }
 * {
@@ -29,7 +29,7 @@
   background: var(--paper);
   color: var(--ink);
   font:
-    17px DM,
+    17px system-ui,
     sans-serif;
   --border: #dfdacf;
   --blue: #235ac7;

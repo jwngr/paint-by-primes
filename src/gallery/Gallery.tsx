@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Viewer } from "../painting/Viewer";
 import type { Painting } from "../painting/render";
 import catalog from "./catalog.json";
@@ -56,7 +56,7 @@ function Exhibit({ art, open }: { art: Artwork; open: Open }) {
       {data ? (
         <Viewer painting={data} title={art.title} visible={near} />
       ) : (
-        <div className={styles.placeholder}>
+        <div class={styles.placeholder}>
           {loadState === "error" && (
             <button onClick={() => setLoadState(undefined)}>
               Retry loading artwork
@@ -76,12 +76,12 @@ function Exhibit({ art, open }: { art: Artwork; open: Open }) {
           max={max}
           disabled={!data}
           value={index}
-          onChange={(e) => setSelection(e.target.valueAsNumber)}
+          onInput={(e) => setSelection(e.currentTarget.valueAsNumber)}
           aria-label={art.title + " resolution"}
           aria-valuetext={count}
         />
       </label>
-      <button className={ui.link} onClick={() => open(art)}>
+      <button class={ui.link} onClick={() => open(art)}>
         Make your own version ↗
       </button>
     </article>
@@ -89,14 +89,14 @@ function Exhibit({ art, open }: { art: Artwork; open: Open }) {
 }
 export function Gallery({ open }: { open: Open }) {
   return (
-    <section id="gallery" className={styles.gallery}>
+    <section id="gallery" class={styles.gallery}>
       <small>Gallery</small>
       <h2>Look closer</h2>
       <p>
         Slide from a few hundred digits to twelve thousand. Zoom in to read
         them.
       </p>
-      <div className={styles.collection}>
+      <div class={styles.collection}>
         {catalog.map((art) => (
           <Exhibit key={art.id} art={art} open={open} />
         ))}

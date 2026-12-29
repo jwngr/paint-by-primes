@@ -4,15 +4,15 @@ function Eye({ at, up = false }: { at: string; up?: boolean }) {
   return (
     <g transform={`translate(${at})`}>
       <path
-        className={styles.lid}
+        class={styles.lid}
         fill="none"
         stroke="#201b19"
-        strokeWidth="14"
-        strokeLinecap="round"
+        stroke-width="14"
+        stroke-linecap="round"
         transform={up ? "scale(1 -1)" : undefined}
         d="M-24 -8Q0 30 24 -8"
       />
-      <g className={styles.awake} opacity="0">
+      <g class={styles.awake} opacity="0">
         <ellipse rx="23" ry="31" fill="white" />
         <circle r="17" />
         <circle cx="-6" cy="-7" r="5" fill="white" />
@@ -26,7 +26,7 @@ function Owl() {
     <>
       <path
         fill="#8259ae"
-        fillRule="evenodd"
+        fill-rule="evenodd"
         d="M54 235Q20 30 85 73L160 113Q269 58 380 113L455 73Q520 30 486 235C563 798 -23 798 54 235M270 315C156 315 159 562 270 562C381 562 384 315 270 315"
       />
       <g fill="#c5a1dd">
@@ -38,8 +38,8 @@ function Owl() {
       <path fill="#ffab14" d="M231 256Q270 223 309 256L270 313Z" />
       <path
         stroke="#ffab14"
-        strokeWidth="26"
-        strokeLinecap="round"
+        stroke-width="26"
+        stroke-linecap="round"
         d="M193 652v28m42-19v25m70-25v25m42-34v28"
       />
       <path
@@ -59,7 +59,7 @@ function Giraffe() {
       />
       <path
         stroke="#ac5122"
-        strokeWidth="23"
+        stroke-width="23"
         d="M237 120L217 55M316 116L336 49"
       />
       <g fill="#ac5122">
@@ -87,7 +87,7 @@ function Giraffe() {
 function Swan() {
   return (
     <>
-      <g stroke="#65a7e7" strokeWidth="9" strokeLinecap="round">
+      <g stroke="#65a7e7" stroke-width="9" stroke-linecap="round">
         <path d="M87 694H305M340 694H420M207 714H350" />
       </g>
       <path
@@ -117,8 +117,8 @@ function Swan() {
         <path
           fill="none"
           stroke="#fff6d7"
-          strokeWidth="14"
-          strokeLinecap="round"
+          stroke-width="14"
+          stroke-linecap="round"
           d="M244 572C310 525 390 631 463 516"
         />
       </g>
@@ -148,7 +148,12 @@ function Cat() {
         <Eye at="720 223" />
         <Eye at="894 223" />
         <path d="M780 238Q752 237 797 272Q805 280 829 249Q837 238 817 238Z" />
-        <g fill="none" stroke="#201b19" strokeWidth="14" strokeLinecap="round">
+        <g
+          fill="none"
+          stroke="#201b19"
+          stroke-width="14"
+          stroke-linecap="round"
+        >
           <path d="M582 239Q615 230 659 251M597 276Q631 261 667 269M620 307L676 290M950 244Q1003 219 1034 222M954 267L1042 259M951 288Q992 293 1018 310" />
         </g>
       </g>
@@ -162,9 +167,9 @@ function Flamingo() {
       <path
         stroke="#ee5673"
         fill="none"
-        strokeWidth="100"
-        strokeLinejoin="round"
-        strokeLinecap="round"
+        stroke-width="100"
+        stroke-linejoin="round"
+        stroke-linecap="round"
         d="M332 158L72 460H465M344 254V628"
       />
       <path fill="#ee5673" d="M290 599Q220 676 314 676H419Q450 663 384 624Z" />
@@ -175,8 +180,8 @@ function Flamingo() {
       <path
         fill="none"
         stroke="#fff6d7"
-        strokeWidth="14"
-        strokeLinecap="round"
+        stroke-width="14"
+        stroke-linecap="round"
         d="M108 467Q162 427 220 442"
       />
       <circle fill="#ee5673" cx="353" cy="152" r="103" />
@@ -232,14 +237,14 @@ function Snail() {
       <path
         fill="none"
         stroke="#059588"
-        strokeWidth="132"
-        strokeLinecap="round"
+        stroke-width="132"
+        stroke-linecap="round"
         d="M348 137Q101 204 113 470C130 670 393 667 435 524"
       />
       <path fill="#059588" d="M310 559Q443 589 517 643Q542 677 444 677H263Z" />
       <path
         stroke="#059588"
-        strokeWidth="24"
+        stroke-width="24"
         d="M287 128L270 60M361 127L412 68"
       />
       <g fill="#059588">
@@ -252,8 +257,8 @@ function Snail() {
       <path
         fill="none"
         stroke="#006863"
-        strokeWidth="43"
-        strokeLinecap="round"
+        stroke-width="43"
+        stroke-linecap="round"
         d="M300 469C339 428 396 514 318 545C201 589 163 414 267 374C415 316 501 501 395 591"
       />
     </>
@@ -296,12 +301,12 @@ function Octopus() {
     <>
       <path
         fill="#d94e52"
-        fillRule="evenodd"
+        fill-rule="evenodd"
         d="M270 42C34 42 28 267 133 343C-54 484 73 664 270 664C467 664 594 484 407 343C512 267 506 42 270 42M270 229C354 229 354 312 270 312C186 312 186 229 270 229M270 412C392 412 392 548 270 548C148 548 148 412 270 412"
       />
       <Eye at="188 165" />
       <Eye at="352 165" />
-      <g fill="none" stroke="#d94e52" strokeLinecap="round" strokeWidth="58">
+      <g fill="none" stroke="#d94e52" stroke-linecap="round" stroke-width="58">
         <path d="M115 476Q107 602 40 553M425 476Q433 602 500 553M161 592Q159 675 104 647M379 592Q381 675 436 647M235 622Q226 702 193 670M305 622Q314 702 347 670" />
       </g>
       <g fill="#ff9990">
@@ -323,15 +328,15 @@ function Seahorse() {
       />
       <path
         fill="#448ed5"
-        fillRule="evenodd"
+        fill-rule="evenodd"
         d="M196 111L163 33Q260 24 310 93Q374 21 415 73L399 137C528 228 461 465 388 564C283 732 77 720 63 583C52 455 235 441 235 547Q232 612 182 577Q154 549 141 578C159 650 313 558 312 394Q220 435 141 366L67 391Q12 389 22 318Q19 282 94 265Q93 156 196 111M280 210C193 210 193 322 280 322C367 322 367 210 280 210"
       />
       <Eye at="158 212" />
       <path
         fill="none"
         stroke="#fff6d7"
-        strokeWidth="14"
-        strokeLinecap="round"
+        stroke-width="14"
+        stroke-linecap="round"
         d="M380 356l59 8M369 405l56 11M361 455l41 11"
       />
     </>

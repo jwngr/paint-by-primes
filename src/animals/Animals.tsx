@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from "preact/hooks";
 import { Animal, animals } from "./art";
 import { samples } from "./numbers";
 import { ink } from "../painting/render";
@@ -39,12 +39,12 @@ export function Animals() {
   };
   return (
     <>
-      <section className={ui.wrap + " " + styles.hero}>
+      <section class={ui.wrap + " " + styles.hero}>
         <h1>
           What does a <em>prime number</em> look like?
         </h1>
         <p>Each of these animals is a single, 1,452-digit prime number.</p>
-        <div className={styles.animals} aria-label="Choose an animal">
+        <div class={styles.animals} aria-label="Choose an animal">
           {animals.map(({ name: title }, i) => (
             <a
               key={i}
@@ -60,17 +60,17 @@ export function Animals() {
             </a>
           ))}
         </div>
-        <a className={styles.hint} href="#story">
+        <a class={styles.hint} href="#story">
           Pick an animal to see how <span>↓</span>
         </a>
       </section>
-      <section className={ui.wrap + " " + styles.story} id="story">
+      <section class={ui.wrap + " " + styles.story} id="story">
         {step === 0 ? (
-          <div key={selected} className={styles.scene}>
+          <div key={selected} class={styles.scene}>
             <Animal digit={selected} />
           </div>
         ) : (
-          <div key={step} className={styles.scene}>
+          <div key={step} class={styles.scene}>
             <Viewer
               painting={painting}
               title={name}
@@ -81,10 +81,10 @@ export function Animals() {
             />
           </div>
         )}
-        <div className={styles.lesson}>
+        <div class={styles.lesson}>
           <small>How it works</small>
           <h2>{titles[step]}</h2>
-          <div className={styles.explanation} aria-live="polite">
+          <div class={styles.explanation} aria-live="polite">
             {step === 0 && (
               <>
                 You can see the digit {selected}. The number hidden in this
@@ -99,7 +99,7 @@ export function Animals() {
             )}
             {step === 2 && (
               <>
-                <div className={styles.key}>
+                <div class={styles.key}>
                   {colors.map((color, i) => (
                     <b key={i} style={{ background: color, color: ink(color) }}>
                       {i}
@@ -120,7 +120,7 @@ export function Animals() {
                   ? "just the last " + span
                   : changes.length + " of the last " + span}{" "}
                 digits and kept the colors in place.
-                <div className={styles.ending}>
+                <div class={styles.ending}>
                   …{digits.slice(start)} → …
                   {Array.from(prime.slice(start), (d, i) =>
                     digits[start + i] === d ? d : <mark key={i}>{d}</mark>,
@@ -129,7 +129,7 @@ export function Animals() {
               </>
             )}
           </div>
-          <div className={styles.steps}>
+          <div class={styles.steps}>
             {steps.map((label, i) => (
               <button
                 key={label}
@@ -140,9 +140,9 @@ export function Animals() {
               </button>
             ))}
           </div>
-          <div className={styles.actions}>
+          <div class={styles.actions}>
             <button
-              className={styles.prev}
+              class={styles.prev}
               disabled={!step}
               aria-label="Previous step"
               onClick={() => go(step - 1)}
@@ -150,7 +150,7 @@ export function Animals() {
               ←
             </button>
             <button
-              className={ui.button}
+              class={ui.button}
               onClick={() => go((step + 1) % steps.length)}
             >
               {actions[step]}

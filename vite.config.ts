@@ -1,12 +1,10 @@
 import { spawnSync } from "node:child_process";
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
 
 const repository = "https://github.com/jwngr/paint-by-primes";
 
 export default defineConfig({
   plugins: [
-    react(),
     {
       name: "license-source-link",
       transformIndexHtml(html, ctx) {
@@ -21,5 +19,8 @@ export default defineConfig({
       },
     },
   ],
-  build: { rolldownOptions: { input: ["index.html", "licenses/index.html"] } },
+  build: {
+    modulePreload: false,
+    rolldownOptions: { input: ["index.html", "licenses/index.html"] },
+  },
 });

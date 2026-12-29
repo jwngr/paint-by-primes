@@ -1,5 +1,5 @@
-import { StrictMode, useState } from "react";
-import { createRoot } from "react-dom/client";
+import { render } from "preact";
+import { useState } from "preact/hooks";
 import "./base.css";
 import ui from "./App.module.css";
 import { Animals } from "./animals/Animals";
@@ -13,8 +13,8 @@ function App() {
   }
   return (
     <>
-      <header className={ui.wrap}>
-        <a className={ui.brand} href="#">
+      <header class={ui.wrap}>
+        <a class={ui.brand} href="#">
           <img src="/mark.svg" alt="" />
           Paint by Primes
         </a>
@@ -23,7 +23,7 @@ function App() {
           <a href="#gallery">Gallery</a>
           <a href="#inspiration">Inspiration</a>
         </nav>
-        <a className={ui.button} href="#studio">
+        <a class={ui.button} href="#studio">
           Make your own <span>↗</span>
         </a>
       </header>
@@ -32,7 +32,7 @@ function App() {
         <Studio source={source} onChoose={choose} />
         <Gallery open={choose} />
       </main>
-      <footer className={ui.footer} id="inspiration">
+      <footer class={ui.footer} id="inspiration">
         <div>
           <small>Inspiration</small>
           <h2>Where it started</h2>
@@ -41,7 +41,7 @@ function App() {
             experiments with pictures and numbers inspired Paint by Primes.
           </p>
         </div>
-        <div className={ui.links}>
+        <div class={ui.links}>
           <a href="https://www.reddit.com/r/math/comments/7qpfls/does_there_exist_a_prime_number_whose/">
             The giraffe question · r/math ↗
           </a>
@@ -58,11 +58,11 @@ function App() {
             Painting by Prime Number · Roland Meertens ↗
           </a>
         </div>
-        <p className={ui.note}>
+        <p class={ui.note}>
           A note on the math — We use probabilistic primality tests. The large
           numbers here are probable primes, without a formal proof.
         </p>
-        <p className={ui.note}>
+        <p class={ui.note}>
           Prime search uses{" "}
           <a href="/licenses/">gmp-wasm (LGPLv3) · Licenses and source</a>
         </p>
@@ -70,8 +70,4 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+render(<App />, document.getElementById("root")!);

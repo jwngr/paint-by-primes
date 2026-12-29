@@ -1,4 +1,4 @@
-import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { draw, savePNG, clampView, initialView, type Painting } from "./render";
 import styles from "./Viewer.module.css";
 import ui from "../App.module.css";
@@ -29,34 +29,42 @@ export function Viewer({
   const drag = useRef<{ x: number; y: number } | null>(null);
   // Keep the same surface while scrubbing resolution. A new grid starts at fit.
   useLayoutEffect(() => setView(initialView), [painting.digits]);
-  const paint = useEffectEvent(() => {
-    const canvas = surface.current;
-    const container = frame.current;
-    if (!canvas || !container) return;
-    draw(
-      canvas,
-      painting,
-      { letters, highlights, opacity: compact || view.zoom >= 2 ? 0.95 : 0.48 },
-      {
-        frame: { width: container.clientWidth, height: container.clientHeight },
-        density: window.devicePixelRatio,
-        view,
-      },
-    );
-  });
+  const paint = useRef<() => void>(() => {});
+  useLayoutEffect(() => {
+    paint.current = () => {
+      const canvas = surface.current;
+      const container = frame.current;
+      if (!canvas || !container) return;
+      draw(
+        canvas,
+        painting,
+        {
+          letters,
+          highlights,
+          opacity: compact || view.zoom >= 2 ? 0.95 : 0.48,
+        },
+        {
+          frame: {
+            width: container.clientWidth,
+            height: container.clientHeight,
+          },
+          density: window.devicePixelRatio,
+          view,
+        },
+      );
+    };
+    if (visible) paint.current();
+  }, [painting, visible, view, letters, highlights, compact]);
   useLayoutEffect(() => {
     const canvas = surface.current;
     if (!visible || !canvas) return;
-    const observer = new ResizeObserver(() => paint());
+    const observer = new ResizeObserver(() => paint.current());
     observer.observe(frame.current!);
     return () => {
       observer.disconnect();
       canvas.width = canvas.height = 0;
     };
   }, [visible]);
-  useLayoutEffect(() => {
-    if (visible) paint();
-  }, [painting, visible, view, letters, highlights, compact]);
 
   function panBy(dx: number, dy: number) {
     const rect = frame.current!.getBoundingClientRect();
@@ -93,10 +101,10 @@ export function Viewer({
     return () => container.removeEventListener("wheel", wheel);
   }, [painting]);
   return (
-    <div className={compact ? styles.compact : styles.viewer}>
+    <div class={compact ? styles.compact : styles.viewer}>
       <div
         ref={frame}
-        className={styles.viewport}
+        class={styles.viewport}
         data-zoomed={view.zoom > 1}
         role="group"
         tabIndex={view.zoom > 1 ? 0 : undefined}
@@ -140,7 +148,7 @@ export function Viewer({
       >
         {visible && <canvas ref={surface} aria-label={title} />}
       </div>
-      <div className={styles.tools}>
+      <div class={styles.tools}>
         <button
           aria-label="Zoom out"
           disabled={view.zoom === 1}
@@ -160,13 +168,10 @@ export function Viewer({
         </button>
         {!draft && (
           <>
-            <button className={ui.link} onClick={() => setReading(!reading)}>
+            <button class={ui.link} onClick={() => setReading(!reading)}>
               {reading ? "Hide number" : "Read number"}
             </button>
-            <button
-              className={ui.link}
-              onClick={() => savePNG(painting, title)}
-            >
+            <button class={ui.link} onClick={() => savePNG(painting, title)}>
               Save PNG
             </button>
           </>

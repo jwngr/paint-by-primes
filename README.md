@@ -4,10 +4,16 @@ Turn a picture into one large probable prime. The site runs locally in the brows
 
 ## Development
 
-Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses React, TypeScript, CSS Modules and Vite.
+Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses Preact, TypeScript, CSS Modules and Vite.
 
 - `npm test` runs the search engine with the real WebAssembly bindings, checks small searches against exhaustive trial division, verifies a larger result with OpenSSL, and checks the saved data and palette logic.
 - `npm run build` type-checks the project and builds the static site. Serve `dist/` at the site root. No API or environment variables are required.
+
+## Page weight
+
+The editor loads when someone chooses a picture. The GMP worker loads when they start a search. The gallery loads separately as described below.
+
+Body text uses system fonts. The checked-in Fraunces subsets cover headings, the wordmark and the italic phrase “prime number”. Other characters in filenames fall back to system fonts. If you change the wordmark or italic copy, update `scripts/fonts.py` and regenerate the fonts after `npm ci`. In a Python environment with `fonttools[woff]==4.69.1` and `brotli==1.2.1`, run `python scripts/fonts.py`. Normal builds need only Node.
 
 ## Hosting
 
