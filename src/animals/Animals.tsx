@@ -1,4 +1,5 @@
-import { useState } from "preact/hooks";
+import { Poster, order } from "./Poster";
+import { useCallback, useState } from "preact/hooks";
 import { Animal, animals } from "./art";
 import { samples } from "./numbers";
 import { ink } from "../painting/render";
@@ -15,8 +16,12 @@ const actions = [
 ];
 
 export function Animals() {
-  const [selected, select] = useState(9);
+  const [selected, select] = useState(order[0]);
   const [step, go] = useState(0);
+  const choose = useCallback((digit: number) => {
+    select(digit);
+    go(0);
+  }, []);
   const { name } = animals[selected];
   const { digits, colors, prime } = samples[selected];
   const changes = Array.from(prime, (d, i) =>
@@ -35,15 +40,17 @@ export function Animals() {
     height: 44,
     pixels: digits,
     palette: colors,
-    digits: step === 3 ? prime : digits,
+    digits: prime,
   };
   return (
     <>
-      <section class={ui.wrap + " " + styles.hero}>
-        <h1>
-          What does a <em>prime number</em> look like?
-        </h1>
-        <p>Each of these animals is a single, 1,452-digit prime number.</p>
+      <Poster digit={selected} select={choose} painting={painting} />
+      <div class={ui.wrap + " " + styles.picker}>
+        <nav>
+          <a href="#story">How it works ↓</a>
+          <a href="#gallery">Gallery ↓</a>
+          <a href="#inspiration">Inspiration ↓</a>
+        </nav>
         <div class={styles.animals} aria-label="Choose an animal">
           {animals.map(({ name: title }, i) => (
             <a
@@ -51,19 +58,13 @@ export function Animals() {
               href="#story"
               aria-current={i === selected}
               aria-label={i + ", " + title}
-              onClick={() => {
-                select(i);
-                go(0);
-              }}
+              onClick={() => choose(i)}
             >
               <Animal digit={i} />
             </a>
           ))}
         </div>
-        <a class={styles.hint} href="#story">
-          Pick an animal to see how <span>↓</span>
-        </a>
-      </section>
+      </div>
       <section class={ui.wrap + " " + styles.story} id="story">
         {step === 0 ? (
           <div key={selected} class={styles.scene}>
@@ -72,7 +73,7 @@ export function Animals() {
         ) : (
           <div key={step} class={styles.scene}>
             <Viewer
-              painting={painting}
+              painting={step === 3 ? painting : { ...painting, digits }}
               title={name}
               compact
               letters={step >= 2}

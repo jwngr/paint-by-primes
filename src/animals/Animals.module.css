@@ -1,36 +1,22 @@
-.hero {
-  text-align: center;
-  padding: clamp(70px, 8vw, 118px) 0 76px;
-}
-.hero p {
-  font-size: clamp(18px, 1.7vw, 23px);
-}
-.hint {
+.picker nav {
   display: flex;
-  align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: fit-content;
-  margin: auto;
-  font-weight: 600;
+  gap: clamp(15px, 5vw, 80px);
+  font-size: clamp(14px, 1.5vw, 18px);
+  font-weight: 650;
+  margin-top: 40px;
 }
-.hint span,
+.picker a:hover {
+  color: var(--blue);
+}
 .prev {
   display: grid;
   place-items: center;
-  border: var(--control-border);
-  border-radius: 50%;
-  width: 38px;
-  height: 38px;
-  font-size: 21px;
-}
-.prev {
   width: 48px;
   height: 48px;
-}
-
-.hint:hover {
-  color: var(--blue);
+  border: var(--control-border);
+  border-radius: 50%;
+  font-size: 21px;
 }
 .animals {
   display: grid;
@@ -46,11 +32,14 @@
 .animals a:is(:hover, :focus-visible) svg {
   transform: translateY(-10%) rotate(-5deg) scale(1.12);
 }
-:is(.animals a, .scene):is(:hover, :focus-visible) .awake {
-  opacity: 1;
+:is(.animals a, .scene):is(:hover, :focus-visible) {
+  --eye-open: 1;
 }
-:is(.animals a, .scene):is(:hover, :focus-visible) .lid {
-  opacity: 0;
+.awake {
+  opacity: var(--eye-open, 0);
+}
+.lid {
+  opacity: calc(1 - var(--eye-open, 0));
 }
 .story {
   display: grid;
@@ -138,17 +127,6 @@ mark {
   }
   .steps {
     margin: 16px 0;
-  }
-
-  .hero {
-    padding: 52px 0 44px;
-  }
-  .hero p {
-    max-width: 320px;
-    margin-inline: auto;
-  }
-  .hint {
-    font-size: 15px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

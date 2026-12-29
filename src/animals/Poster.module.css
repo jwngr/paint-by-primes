@@ -1,0 +1,328 @@
+.poster {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: clamp(570px, 100svh, 76vw);
+  color: #13120f;
+  background: #e8ff32;
+  overflow: clip;
+}
+.header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin: 0 3.6vw;
+  height: clamp(70px, 10.5svh, 110px);
+  font-size: clamp(14px, 1.22vw, 22px);
+  font-weight: 650;
+  border-bottom: 2px solid;
+}
+.header a:first-child {
+  justify-self: start;
+}
+.header a:last-child {
+  justify-self: end;
+}
+.header a:not(.brand):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.22vw;
+}
+.brand strong {
+  font: 680 clamp(23px, 2.2vw, 40px) var(--serif);
+  letter-spacing: -0.055em;
+  margin-inline: 0.55vw;
+}
+.pet {
+  width: clamp(23px, 2.35vw, 40px);
+}
+.pet svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.pet:hover {
+  --eye-open: 1;
+}
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(16px, 3.2svh, 44px);
+  padding-left: 3.3vw;
+  min-height: 0;
+}
+.stage h1 {
+  font:
+    400 min(13vw, 19.8svh)/0.96 Anton,
+    Impact,
+    sans-serif;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  text-wrap: nowrap;
+  pointer-events: none;
+}
+.stage h1 span {
+  display: block;
+  transform-origin: left;
+  transform: scaleX(0.96);
+}
+.stage h1 span:last-child {
+  transform: scaleX(0.89);
+}
+.giant {
+  position: absolute;
+  right: 4.5%;
+  top: 4%;
+  width: 42%;
+  height: 90%;
+}
+.picture,
+.picture svg,
+.picture canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+.picture svg {
+  transform: rotate(11deg);
+}
+.giant:is(:hover, :focus-visible) {
+  --eye-open: 1;
+}
+.giant:is(:hover, :focus-visible) .picture svg {
+  transform: rotate(6deg) scale(1.035);
+}
+.burst {
+  position: absolute;
+  left: -8%;
+  top: 59%;
+  display: grid;
+  place-content: center;
+  width: min(13vw, 19svh);
+  aspect-ratio: 1;
+  clip-path: polygon(
+    50% 0,
+    57% 10%,
+    68% 3%,
+    71% 15%,
+    85% 10%,
+    85% 24%,
+    97% 24%,
+    92% 37%,
+    100% 43%,
+    92% 52%,
+    100% 63%,
+    88% 67%,
+    93% 81%,
+    79% 80%,
+    77% 95%,
+    64% 89%,
+    57% 100%,
+    48% 91%,
+    37% 100%,
+    32% 88%,
+    17% 94%,
+    18% 80%,
+    4% 78%,
+    10% 65%,
+    0 58%,
+    9% 48%,
+    0 38%,
+    13% 33%,
+    7% 19%,
+    22% 20%,
+    24% 6%,
+    38% 12%
+  );
+  background: #2637ff;
+  color: white;
+  transform: rotate(-13deg);
+  font-weight: 850;
+  font-size: min(1.7vw, 2.35svh);
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.giant[aria-pressed="true"] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: 100%;
+  gap: 12px;
+}
+.back {
+  justify-self: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  background: #2637ff;
+  border-radius: 40px;
+  padding: 9px 20px;
+}
+.controls {
+  margin-left: 0.3vw;
+  display: flex;
+  align-items: center;
+  gap: 0.55vw;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  border: 1.5px solid;
+  border-radius: 50%;
+  width: clamp(40px, 4vw, 70px);
+  aspect-ratio: 1;
+  font-size: clamp(20px, 2.1vw, 38px);
+  line-height: 1;
+}
+.controls button:hover {
+  background: #13120f;
+  color: #e8ff32;
+  border-color: #13120f;
+}
+.controls p {
+  margin: 0 0 0 1vw;
+  font-size: clamp(14px, 1.33vw, 25px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: inherit;
+  line-height: 1.2;
+}
+.ticker {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font: bold clamp(16px, 1.6vw, 30px)/1.65 monospace;
+  border-block: 2px solid;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .picture {
+    animation: arrive 0.38s ease-out;
+  }
+  .picture svg {
+    transition: transform 0.3s ease;
+  }
+  @keyframes arrive {
+    from {
+      transform: translateY(3%) rotate(-4deg);
+      opacity: 0;
+    }
+  }
+  .pet svg {
+    animation: wake 13s infinite;
+    transform-origin: center bottom;
+  }
+  .pet:nth-child(2) svg {
+    animation-delay: 7s;
+  }
+  .pet:nth-child(4) svg {
+    animation-delay: 3s;
+  }
+  .pet:nth-child(5) svg {
+    animation-delay: 10s;
+  }
+  @keyframes wake {
+    0%,
+    8%,
+    100% {
+      transform: none;
+    }
+    2% {
+      transform: scale(1.1, 0.85);
+      --eye-open: 1;
+    }
+    4% {
+      transform: translateY(-24%) rotate(10deg);
+      --eye-open: 1;
+    }
+    6% {
+      transform: rotate(-7deg);
+      --eye-open: 1;
+    }
+  }
+}
+@media (max-aspect-ratio: 1/1), (max-width: 700px) {
+  .poster {
+    height: max(620px, 100svh);
+  }
+  .header {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    padding: 12px 0;
+    gap: 9px;
+    margin: 0 5vw;
+    height: auto;
+  }
+  .brand {
+    grid-area: 1/1/2/3;
+    justify-self: center;
+    gap: 3px;
+  }
+  .brand strong {
+    font-size: clamp(19px, 5.6vw, 30px);
+    margin-inline: 4px;
+  }
+  .pet {
+    width: clamp(19px, 5.7vw, 30px);
+  }
+  .stage {
+    padding: 0 5vw;
+    align-items: center;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: 100%;
+    gap: 1svh;
+    padding-block: 3svh;
+  }
+  .stage h1 {
+    font-size: min(16.6vw, max(62px, 10svh));
+    text-align: center;
+    justify-self: center;
+    transform: scaleX(0.96);
+  }
+  .stage h1 span {
+    display: inline;
+    transform: none;
+  }
+  .stage h1 span:last-child {
+    display: block;
+    transform: none;
+  }
+  .giant {
+    position: relative;
+    inset: auto;
+    justify-self: center;
+    width: 85%;
+    height: 100%;
+    min-height: 0;
+  }
+  .burst {
+    left: -7%;
+    top: 55%;
+    width: min(25vw, 14svh);
+    font-size: min(3.4vw, 1.9svh);
+  }
+  .controls {
+    justify-self: center;
+    gap: 5px;
+    margin: 0;
+  }
+  .controls p {
+    font-size: clamp(12px, 3.45vw, 18px);
+    margin-left: 1.5vw;
+  }
+}
+@media (max-width: 370px) {
+  .controls button {
+    width: 34px;
+  }
+  .controls p {
+    font-size: 11px;
+  }
+}

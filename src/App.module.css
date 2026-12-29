@@ -2,30 +2,6 @@
   width: min(1200px, 91%);
   margin-inline: auto;
 }
-header,
-nav,
-.brand {
-  display: flex;
-  align-items: center;
-}
-header {
-  justify-content: space-between;
-  padding: 23px 0;
-  border-bottom: 1px solid var(--border);
-}
-.brand {
-  gap: 10px;
-  font: 680 27px var(--serif);
-  letter-spacing: -1.5px;
-}
-.brand img {
-  width: 36px;
-}
-nav {
-  gap: 38px;
-  font-weight: 550;
-}
-nav a:hover,
 .links a:hover,
 h3 a:hover {
   color: var(--blue);
@@ -41,10 +17,6 @@ h3 a:hover {
   line-height: 1.2;
   font-weight: 650;
   align-items: center;
-}
-.button span {
-  font-size: 20px;
-  line-height: 1;
 }
 .button:hover {
   background: var(--blue);
@@ -89,41 +61,12 @@ footer h2 {
   font-size: 14px;
 }
 
-@media (max-width: 850px) {
-  nav {
-    display: none;
-  }
-}
 @media (max-width: 760px) {
-  header {
-    padding: 16px 0;
-  }
-  .brand {
-    font-size: 20px;
-    gap: 6px;
-    letter-spacing: -0.9px;
-  }
-  .brand img {
-    width: 26px;
-  }
-  header .button {
-    font-size: 13px;
-    padding: 11px 14px;
-    gap: 5px;
-  }
   .block {
     padding: 62px 0;
   }
   .columns {
     grid-template-columns: 100%;
     gap: 36px;
-  }
-}
-@media (max-width: 365px) {
-  header .button span {
-    display: none;
-  }
-  .brand {
-    font-size: 18px;
   }
 }

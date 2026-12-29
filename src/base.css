@@ -1,14 +1,12 @@
 @font-face {
-  font-family: Fraunces;
-  src: url("./fonts/fraunces-normal.woff2");
-  font-weight: 560;
-  font-display: swap;
+  font-family: Anton;
+  src: url("./fonts/anton.woff2");
+  font-display: block;
 }
 @font-face {
   font-family: Fraunces;
-  src: url("./fonts/fraunces-italic.woff2");
-  font-style: italic;
-  font-weight: 500;
+  src: url("./fonts/fraunces-normal.woff2");
+  font-weight: 560;
   font-display: swap;
 }
 @font-face {
@@ -72,10 +70,6 @@ h3 {
   font: 560 clamp(46px, 5.3vw, 76px)/1.05 var(--serif);
   letter-spacing: -0.055em;
   text-wrap: balance;
-}
-em {
-  color: var(--blue);
-  font-weight: 500;
 }
 p {
   font-size: 19px;

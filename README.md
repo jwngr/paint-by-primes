@@ -13,7 +13,7 @@ Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses Preact,
 
 The editor loads when someone chooses a picture. The GMP worker loads when they start a search. The gallery loads separately as described below.
 
-Body text uses system fonts. The checked-in Fraunces subsets cover headings, the wordmark and the italic phrase “prime number”. Other characters in filenames fall back to system fonts. If you change the wordmark or italic copy, update `scripts/fonts.py` and regenerate the fonts after `npm ci`. In a Python environment with `fonttools[woff]==4.69.1` and `brotli==1.2.1`, run `python scripts/fonts.py`. Normal builds need only Node.
+Body text uses system fonts. The poster uses uppercase Anton. Fraunces covers the wordmark and section headings. Other characters in filenames fall back to system fonts. To change the font subsets, update `scripts/fonts.py` and regenerate the fonts after `npm ci`. In a Python environment with `fonttools[woff]==4.69.1` and `brotli==1.2.1`, run `python scripts/fonts.py`. Normal builds need only Node.
 
 ## Hosting
 

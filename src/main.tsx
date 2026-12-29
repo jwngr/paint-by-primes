@@ -13,20 +13,6 @@ function App() {
   }
   return (
     <>
-      <header class={ui.wrap}>
-        <a class={ui.brand} href="#">
-          <img src="/mark.svg" alt="" />
-          Paint by Primes
-        </a>
-        <nav>
-          <a href="#story">How it works</a>
-          <a href="#gallery">Gallery</a>
-          <a href="#inspiration">Inspiration</a>
-        </nav>
-        <a class={ui.button} href="#studio">
-          Make your own <span>↗</span>
-        </a>
-      </header>
       <main>
         <Animals />
         <Studio source={source} onChoose={choose} />
