@@ -1,3 +1,4 @@
+import { setActive } from "./frames";
 import styles from "./Animals.module.css";
 import {
   type Motion,
@@ -34,9 +35,16 @@ export function startAnimation(
   function pose(name: string, transform: string) {
     parts[name].setAttribute("transform", transform);
   }
+  // Compare inputs before building expensive SVG paths. Redraw every part
+  // on the first frame after reduced motion resets the attributes.
+  let previous: Record<string, number | boolean> = {};
+  function changed(key: string, value: number | boolean) {
+    if (previous[key] === value) return false;
+    previous[key] = value;
+    return true;
+  }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let frame = 0,
-    last = 0,
+  let last = 0,
     time = 0;
   let visible = false;
   let hovered = false,
@@ -107,7 +115,6 @@ export function startAnimation(
   target.addEventListener("click", poke);
 
   function tick(now: number) {
-    frame = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     time += dt;
@@ -155,9 +162,12 @@ export function startAnimation(
     attention +=
       (Number(engaged) * easeIn * interest - attention) *
       (1 - Math.exp(-dt * tracking * (snail ? 2.6 : 7)));
-    pupils.forEach((p) =>
-      p.setAttribute("transform", move(x * 7, y * (digit === 3 ? 2 : 5))),
-    );
+    const movedX = changed("x", x);
+    const movedY = changed("y", y);
+    if (movedX || movedY) {
+      const gaze = move(x * 7, y * (digit === 3 ? 2 : 5));
+      pupils.forEach((pupil) => pupil.setAttribute("transform", gaze));
+    }
 
     const t = phase + time * cadence * (snail ? 1.35 : 1.6 + digit * 0.09);
     const breath = sin(t) * (spinningOwl ? 0.58 : 1);
@@ -178,6 +188,7 @@ export function startAnimation(
       body: bodyPose,
       parts,
       pose,
+      changed,
       age,
       time,
       t,
@@ -195,18 +206,22 @@ export function startAnimation(
       curl,
     });
     const { sway, tilt, stretch, lift } = bodyPose;
-    body.setAttribute(
-      "transform",
-      move(270 + sway, 680 - lift) +
-        pivot(0, swim ? -320 : 0, tilt) +
-        `scale(${1 - stretch * 0.48} ${1 + stretch})` +
-        move(-270, -680),
-    );
-    shadow.setAttribute("rx", String(184 - lift * 0.44));
+    // The giraffe moves from the neck up, with a fixed base.
+    if (digit !== 1 || changed("base", true))
+      body.setAttribute(
+        "transform",
+        move(270 + sway, 680 - lift) +
+          pivot(0, swim ? -320 : 0, tilt) +
+          `scale(${1 - stretch * 0.48} ${1 + stretch})` +
+          move(-270, -680),
+      );
+    if (changed("lift", lift))
+      shadow.setAttribute("rx", String(184 - lift * 0.44));
   }
   function syncMotion() {
-    cancelAnimationFrame(frame);
+    setActive(tick, visible && !reduced.matches);
     if (reduced.matches) {
+      previous = {};
       reaction = -10;
       eyeHeight = 0;
       eyesOpen.forEach((eye) => eye.removeAttribute("transform"));
@@ -225,7 +240,7 @@ export function startAnimation(
       Object.values(parts).forEach((part) => part.removeAttribute("transform"));
       pupils.forEach((p) => p.removeAttribute("transform"));
       shadow.setAttribute("rx", "184");
-    } else if (visible) frame = requestAnimationFrame(tick);
+    }
   }
   // A queued visibility notification can arrive after the picture unmounts.
   let disposed = false;
@@ -240,7 +255,7 @@ export function startAnimation(
     disposed = true;
     observer.disconnect();
     reduced.removeEventListener("change", syncMotion);
-    cancelAnimationFrame(frame);
+    setActive(tick, false);
     target.removeEventListener("pointerenter", point);
     target.removeEventListener("pointermove", point);
     target.removeEventListener("pointerleave", leave);
