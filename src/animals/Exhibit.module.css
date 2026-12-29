@@ -351,3 +351,42 @@
     }
   }
 }
+.read {
+  font-size: 15px;
+  font-weight: 650;
+  padding: 8px 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.details {
+  color: var(--ink);
+  background: var(--paper);
+  border: none;
+  border-radius: 20px;
+  width: min(92vw, 580px);
+  padding: 24px;
+}
+.details::backdrop {
+  background: #15120e80;
+}
+.details h3 {
+  margin: 0;
+}
+.details textarea {
+  width: 100%;
+  height: min(42svh, 380px);
+  resize: none;
+  margin-block: 16px;
+  font: 16px/1.45 monospace;
+  overflow-wrap: anywhere;
+  background: transparent;
+  padding: 8px;
+  border: var(--control-border);
+}
+.details .moves {
+  justify-content: space-between;
+}
+.details button {
+  font-weight: 650;
+  padding: 10px;
+}

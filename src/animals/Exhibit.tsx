@@ -1,8 +1,8 @@
 import type { ComponentChildren } from "preact";
-import { useEffect, useState } from "preact/hooks";
-import type { Painting } from "../painting/render";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { savePNG, type Painting } from "../painting/render";
 import { Animal, animals } from "./Animal";
-import { AnimalGrid, yellow } from "./AnimalGrid";
+import { AnimalGrid, withBackground, yellow } from "./AnimalGrid";
 import styles from "./Exhibit.module.css";
 
 const steps = ["Picture", "Pixels", "Digits", "Prime"];
@@ -54,6 +54,48 @@ function Counter({ before, after }: { before: string; after: string }) {
         );
       })}
     </div>
+  );
+}
+
+function PrimeDetails({
+  painting,
+  name,
+}: {
+  painting: Painting;
+  name: string;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <button
+        class={styles.read}
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        Read number
+      </button>
+      <dialog
+        ref={dialog}
+        class={styles.details}
+        aria-labelledby="animal-prime-title"
+      >
+        <h3 id="animal-prime-title">{name} · 1,452 digits</h3>
+        <textarea
+          aria-label="Full prime number"
+          readOnly
+          value={painting.digits}
+          onFocus={(e) => e.currentTarget.select()}
+        />
+        <div class={styles.moves}>
+          <button
+            onClick={() => savePNG(withBackground(painting, yellow), name)}
+          >
+            Save PNG
+          </button>
+          <button onClick={() => dialog.current?.close()}>Close</button>
+        </div>
+      </dialog>
+    </>
   );
 }
 
@@ -156,6 +198,9 @@ export function Exhibit({ digit, painting, step, go }: Props) {
               </div>
             )}
             <p>{body}</p>
+            {i === 3 && (
+              <PrimeDetails painting={painting} name={animals[digit].name} />
+            )}
           </div>
         ))}
       </div>

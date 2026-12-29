@@ -3,6 +3,15 @@ import { draw, type Painting } from "../painting/render";
 
 export const yellow = "#e8ff32";
 
+export function withBackground(painting: Painting, background: string) {
+  return {
+    ...painting,
+    palette: painting.palette.map((color) =>
+      color === "#fff6d7" ? background : color,
+    ),
+  };
+}
+
 interface Props {
   background?: string;
   painting: Painting;
@@ -20,14 +29,7 @@ export function AnimalGrid({
 }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
-    const grid = background
-      ? {
-          ...painting,
-          palette: painting.palette.map((color) =>
-            color === "#fff6d7" ? background : color,
-          ),
-        }
-      : painting;
+    const grid = background ? withBackground(painting, background) : painting;
     draw(ref.current!, grid, { cell: 26, letters, highlights });
   }, [painting, background, letters, highlights]);
   return <canvas ref={ref} aria-label={label} />;
