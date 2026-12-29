@@ -38,6 +38,7 @@ export function startAnimation(
   let frame = 0,
     last = 0,
     time = 0;
+  let visible = false;
   let hovered = false,
     focused = false,
     px = 0,
@@ -57,25 +58,42 @@ export function startAnimation(
   let turnSide = 1;
   let reaction = -10;
   const phase = Math.random() * 2 * PI;
+  // Reduced motion uses discrete eye poses, including a response when
+  // the animal already has keyboard focus. No animation loop is needed.
+  function restEyes() {
+    if (reduced.matches) stage.toggleAttribute("data-open", hovered || focused);
+  }
   const point = (event: PointerEvent) => {
+    const entering = !hovered;
+    hovered = true;
+    if (reduced.matches) {
+      if (entering) restEyes();
+      return;
+    }
     const box = stage.getBoundingClientRect();
     px = clamp((2 * (event.clientX - box.left)) / box.width - 1);
     py = clamp((2 * (event.clientY - box.top)) / box.height - 1);
-    if (!hovered) interest = 0.76 + Math.random() * 0.33;
-    hovered = true;
+    if (entering) interest = 0.76 + Math.random() * 0.33;
   };
   const leave = () => {
     hovered = false;
+    restEyes();
   };
   const focus = () => {
     focused = target.matches(":focus-visible");
+    restEyes();
   };
   const blur = () => {
     focused = false;
+    restEyes();
   };
   const spinning = () =>
     spinningOwl && (time - reaction) * variant.tempo < 1.28;
   const poke = () => {
+    if (reduced.matches) {
+      stage.toggleAttribute("data-open");
+      return;
+    }
     if (spinning()) return;
     turnSide = px < 0 ? -1 : 1;
     reaction = time;
@@ -102,24 +120,21 @@ export function startAnimation(
     const age = (time - reaction) * variant.tempo;
     const prodded = age >= 0 && age < 1.45;
     const engaged = hovered || focused;
-    const curious = time < glance && !reduced.matches;
+    const curious = time < glance;
     if (!engaged) {
       entry = 0;
       startX = x;
       startY = y;
     } else entry = Math.min(1, entry + dt / entryDuration);
     const easeIn = smooth(entry);
-    const open =
-      (engaged && (reduced.matches || easeIn > 0.095)) || prodded || curious;
+    const open = (engaged && easeIn > 0.095) || prodded || curious;
     const curl =
       digit === 3 ? smooth(age / 0.57) * (1 - smooth((age - 1.15) / 0.68)) : 0;
-    const eyes =
-      (curl < 0.38 || reduced.matches) &&
-      open &&
-      (reduced.matches || prodded || time < blink);
-    const height = reduced.matches
-      ? Number(eyes)
-      : Math.max(0, Math.min(1, eyeHeight + (eyes ? dt / 0.17 : -dt / 0.085)));
+    const eyes = curl < 0.38 && open && (prodded || time < blink);
+    const height = Math.max(
+      0,
+      Math.min(1, eyeHeight + (eyes ? dt / 0.17 : -dt / 0.085)),
+    );
     if (height !== eyeHeight) {
       eyeHeight = height;
       eyesOpen.forEach((eye) =>
@@ -129,25 +144,6 @@ export function startAnimation(
     const showEyes = eyeHeight > 0.08;
     if (stage.hasAttribute("data-open") !== showEyes)
       stage.toggleAttribute("data-open", showEyes);
-    if (reduced.matches) {
-      if (!body.hasAttribute("transform")) return;
-      originalPaths.forEach(([path, d]) => path.setAttribute("d", d));
-      for (const key of [
-        "spray0",
-        "spray1",
-        "ink",
-        "tongue",
-        ...variant.bubbles.map((_, i) => "bubble" + i),
-      ])
-        parts[key]?.setAttribute("opacity", "0");
-      parts.nape?.setAttribute("opacity", "0");
-      body.removeAttribute("transform");
-      Object.values(parts).forEach((part) => part.removeAttribute("transform"));
-      pupils.forEach((p) => p.removeAttribute("transform"));
-      shadow.setAttribute("rx", "184");
-      return;
-    }
-
     // Ease toward a moving target independently of display refresh rate.
     // Continue sampling the pointer, but hand control back only as the turn settles.
     const tracking = spinningOwl ? smooth((age - 1.17) / 0.42) : 1;
@@ -208,13 +204,38 @@ export function startAnimation(
     );
     shadow.setAttribute("rx", String(184 - lift * 0.44));
   }
-  const observer = new IntersectionObserver(([entry]) => {
+  function syncMotion() {
     cancelAnimationFrame(frame);
-    if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+    if (reduced.matches) {
+      reaction = -10;
+      eyeHeight = 0;
+      eyesOpen.forEach((eye) => eye.removeAttribute("transform"));
+      restEyes();
+      originalPaths.forEach(([path, d]) => path.setAttribute("d", d));
+      for (const key of [
+        "spray0",
+        "spray1",
+        "ink",
+        "tongue",
+        ...variant.bubbles.map((_, i) => "bubble" + i),
+      ])
+        parts[key]?.setAttribute("opacity", "0");
+      parts.nape?.setAttribute("opacity", "0");
+      body.removeAttribute("transform");
+      Object.values(parts).forEach((part) => part.removeAttribute("transform"));
+      pupils.forEach((p) => p.removeAttribute("transform"));
+      shadow.setAttribute("rx", "184");
+    } else if (visible) frame = requestAnimationFrame(tick);
+  }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (!reduced.matches) syncMotion();
   });
+  reduced.addEventListener("change", syncMotion);
   observer.observe(stage);
   return () => {
     observer.disconnect();
+    reduced.removeEventListener("change", syncMotion);
     cancelAnimationFrame(frame);
     target.removeEventListener("pointerenter", point);
     target.removeEventListener("pointermove", point);

@@ -11,13 +11,7 @@ export function Alligator() {
       />
       <g data-part="spots" fill="#245808">
         {[0, 1, 2].map((i) => (
-          <circle
-            key={i}
-
-            cx={339 - 54 * i}
-            cy={376 + 80 * i}
-            r={26 - i * 3}
-          />
+          <circle key={i} cx={339 - 54 * i} cy={376 + 80 * i} r={26 - i * 3} />
         ))}
       </g>
       <g data-part="face">
