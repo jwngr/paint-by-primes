@@ -18,11 +18,40 @@
   border-radius: 50%;
   font-size: 21px;
 }
+.picker h2 {
+  text-align: center;
+  font-size: clamp(30px, 3.5vw, 44px);
+  margin: 54px 0 22px;
+}
 .animals {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
   gap: 1%;
-  margin: 65px 0 38px;
+  margin-bottom: 32px;
+}
+.animals button {
+  position: relative;
+  min-width: 0;
+  padding: 8%;
+  border: 2px solid transparent;
+  border-radius: 20%;
+}
+.animals button[aria-pressed="true"] {
+  background: #e8ff32;
+  border-color: currentColor;
+}
+.animals button[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  bottom: -6px;
+  right: -6px;
+  width: 22px;
+  line-height: 22px;
+  font-size: 15px;
+  font-weight: 800;
+  color: white;
+  background: #2637ff;
+  border-radius: 50%;
 }
 .animals svg {
   width: 100%;
@@ -105,16 +134,20 @@ mark {
   background: #ffb42e;
 }
 @media (max-width: 760px) {
+  .picker h2 {
+    margin: 34px 0 18px;
+  }
   .animals {
     grid-template-columns: repeat(5, 1fr);
     gap: 14px 3%;
-    margin: 38px auto 26px;
+    margin: 0 auto 22px;
     max-width: 460px;
   }
   .story {
     grid-template-columns: 100%;
-    padding: 25px 5%;
-    gap: 24px;
+    --story-height: clamp(160px, 24svh, 220px);
+    padding: 20px 5%;
+    gap: 16px;
     border-radius: 22px;
   }
   .explanation {
@@ -145,7 +178,4 @@ mark {
 }
 .scene .live {
   max-width: 100%;
-}
-.animals > * {
-  min-width: 0;
 }

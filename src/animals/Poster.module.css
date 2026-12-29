@@ -90,11 +90,8 @@
   display: block;
   object-fit: contain;
 }
-.picture svg {
-  transform: rotate(11deg);
-}
-.burst:is(:hover, :focus-visible) {
-  background: #13120f;
+.burst:focus-visible {
+  background: #5724b7;
 }
 .burst {
   position: absolute;
@@ -177,10 +174,16 @@
   font-size: clamp(20px, 2.1vw, 38px);
   line-height: 1;
 }
-.controls button:hover {
-  background: #13120f;
-  color: #e8ff32;
-  border-color: #13120f;
+@media (hover: hover) and (pointer: fine) {
+  .burst:hover,
+  .controls button:hover {
+    background: #13120f;
+    color: #e8ff32;
+    border-color: #13120f;
+  }
+}
+.controls button:active {
+  scale: 0.93;
 }
 .controls p {
   margin: 0 0 0 1vw;

@@ -52,6 +52,10 @@ select {
   font: inherit;
   cursor: pointer;
 }
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
 a {
   text-decoration: none;
 }

@@ -9,7 +9,7 @@ async function sampleAnimals(url) {
   try {
     const page = await browser.newPage({ reducedMotion: "reduce" });
     await page.goto(url);
-    const picker = page.locator('[aria-label="Choose an animal"] svg');
+    const picker = page.locator("#animal-picker svg");
     await picker.first().waitFor({ state: "attached" });
     const grids = await picker.evaluateAll(async (animals) => {
       const paper = "#fff6d7",
