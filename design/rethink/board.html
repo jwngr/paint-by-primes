@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <title>Paint by Primes · Contact sheet</title>
+  <link rel="icon" href="../icons/02-swan.svg" />
+  <style>
+    body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 0;
+      background: #fafafa;
+      gap: 12px;
+    }
+    a {
+      display: block;
+      position: relative;
+      aspect-ratio: 1.6;
+      overflow: hidden;
+    }
+    iframe {
+      position: absolute;
+      border: 0;
+      pointer-events: none;
+      transform-origin: 0 0;
+      width: 1440px;
+      height: 900px;
+    }
+  </style>
+  <script type="module">
+    for (let i = 1; i <= 4; i++) {
+      const a = document.createElement("a");
+      a.href = "./#" + i;
+      a.innerHTML =
+        '<iframe title="Concept ' + i + '" src="./#' + i + '"></iframe>';
+      document.body.append(a);
+      new ResizeObserver(
+        () => (a.firstChild.style.scale = a.clientWidth / 1440),
+      ).observe(a);
+    }
+  </script>
+</html>

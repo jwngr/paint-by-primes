@@ -1,0 +1,17 @@
+<!doctype html><meta charset="UTF-8"><title>Paint by Primes · Icon studies</title>
+<style>
+@font-face{font-family:Fraunces;src:url('/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2');font-weight:100 900}
+body{margin:0;background:#fffdf6;color:#251e1a;font:15px system-ui}
+main{width:780px;margin:auto}
+section{height:135px;display:grid;grid-template-columns:155px 1fr 56px 28px;align-items:center;border-bottom:1px solid #dedbd1}
+b{font-weight:550;color:#756c64}
+div{display:flex;align-items:center;gap:16px;font:680 44px Fraunces;letter-spacing:-2.45px}
+a{display:flex;align-items:center;color:inherit;text-decoration:none}
+</style><main></main>
+<script>
+for(const [i,name] of ['primes','swan','palette','cat','seven'].entries()){
+ const id='0'+(i+1),src=id+'-'+name+'.svg'
+ const icon=size=>'<a href="'+src+'"><img width="'+size+'" src="'+src+'"></a>'
+ document.querySelector('main').innerHTML+='<section><b>'+id+' &nbsp; '+['Primes','Swan','Palette','Cat','Seven'][i]+'</b><div>'+icon(60)+'Paint by Primes</div>'+icon(32)+icon(16)+'</section>'
+}
+</script>
