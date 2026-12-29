@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Licenses and source · Paint by Primes</title>
+  <style>
+    body {
+      max-width: 42rem;
+      margin: 4em auto;
+      padding: 0 1em;
+      font: 17px/1.6 system-ui;
+      background: #fffdf6;
+      color: #251e1a;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+  </style>
+  <a href="/">← Paint by Primes</a>
+  <h1>Licenses and source</h1>
+  <p>
+    The prime search uses
+    <a href="https://github.com/Daninet/gmp-wasm/tree/v1.3.2">gmp-wasm 1.3.2</a>
+    © Dani Biro, including
+    <a href="https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz">GNU MP 6.3.0</a> from
+    the Free Software Foundation and contributors. The library and its use here
+    are covered by the GNU Lesser General Public License version 3.
+  </p>
+  <p>
+    <a href="./LGPL-3.0.txt">GNU LGPL v3</a> ·
+    <a href="./GPL-3.0.txt">GNU GPL v3</a>
+  </p>
+  <h2>Rebuild with a modified library</h2>
+  <p>
+    Download the
+    <a href="https://github.com/jwngr/paint-by-primes">application source</a>
+    and the
+    <a href="https://registry.npmjs.org/gmp-wasm/-/gmp-wasm-1.3.2.tgz"
+      >library package with sources and build scripts</a
+    >. The worker imports <code>dist/mini.esm.js</code>.
+  </p>
+  <p>
+    Run <code>npm ci</code> at the application root. To change the library,
+    build your modified gmp-wasm package using its upstream build instructions.
+    Run <code>npm install --no-save /path/to/modified/gmp-wasm</code> in the
+    application, then <code>npm run build</code>. Serve <code>dist/</code> as a
+    static site.
+  </p>
+  <h2>Other licenses</h2>
+  <p>
+    <a href="./preact.txt">Preact</a> ·
+    <a href="./fraunces.txt">Fraunces (subset)</a>
+  </p>
+</html>

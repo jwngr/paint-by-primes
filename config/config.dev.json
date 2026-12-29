@@ -1,7 +1,0 @@
-{
-  "firebase": {
-    "databaseURL": "https://paint-by-primes-dev.firebaseio.com",
-    "projectId": "paint-by-primes-dev",
-    "storageBucket": "paint-by-primes-dev.appspot.com"
-  }
-}

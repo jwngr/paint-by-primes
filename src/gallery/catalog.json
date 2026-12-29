@@ -1,0 +1,32 @@
+[
+  {
+    "id": "pearl",
+    "title": "Girl with a Pearl Earring",
+    "credit": "Johannes Vermeer",
+    "src": "/art/pearlEarring.jpg"
+  },
+  {
+    "id": "wave",
+    "title": "The Great Wave",
+    "credit": "Katsushika Hokusai",
+    "src": "/art/greatWave.jpg"
+  },
+  {
+    "id": "starry",
+    "title": "The Starry Night",
+    "credit": "Vincent van Gogh",
+    "src": "/art/starryNight.jpg"
+  },
+  {
+    "id": "earth",
+    "title": "Earthrise",
+    "credit": "Bill Anders \u00b7 NASA",
+    "src": "/art/earthrise.jpg"
+  },
+  {
+    "id": "recycle",
+    "title": "Recycling Symbol",
+    "credit": "Gary Anderson\u2019s M\u00f6bius loop",
+    "src": "/art/recycle.svg"
+  }
+]

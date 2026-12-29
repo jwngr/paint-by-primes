@@ -1,0 +1,79 @@
+.viewer,
+.compact {
+  width: 100%;
+  min-width: 0;
+}
+.viewport {
+  height: var(--frame-height);
+  background: #f3efe6;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.viewport[data-zoomed="true"] {
+  touch-action: none;
+  cursor: grab;
+}
+.viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.compact .viewport {
+  height: var(--story-height);
+  background: none;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.compact .tools {
+  justify-content: center;
+}
+.tools button:nth-child(-n + 3) {
+  display: grid;
+  place-items: center;
+  border: var(--control-border);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  font-size: 21px;
+}
+.tools button:nth-child(2) {
+  font-size: 13px;
+  width: 54px;
+  border: 0;
+}
+.tools button:nth-child(n + 4) {
+  margin-left: auto;
+  font-size: 14px;
+}
+.viewer pre,
+.compact pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 14px;
+  margin-bottom: 0;
+}
+@media (max-width: 850px) {
+  .tools {
+    gap: 5px;
+  }
+  .tools button:nth-child(n + 4) {
+    font-size: 13px;
+  }
+}
+@media (max-width: 760px) {
+  .compact .tools button:nth-child(n + 4) {
+    margin: 0 2px;
+  }
+}
+@media (max-width: 365px) {
+  .tools {
+    gap: 3px;
+  }
+}

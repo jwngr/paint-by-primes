@@ -2,3 +2,18 @@ node_modules/
 
 .DS_Store
 npm-debug.log
+
+dist/
+output/playwright/
+
+.env
+.env.local
+.env.*.local
+
+# Retired checkouts may still contain private local files.
+/server/
+/website/
+
+# Hosting CLI cache and logs
+/.firebase/
+/firebase-debug*.log
