@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { Animal, animals } from "./art";
+import { Animal, animals } from "./Animal";
 import { samples } from "./numbers";
 import { ink } from "../painting/render";
 import { Viewer } from "../painting/Viewer";
@@ -66,9 +66,13 @@ export function Animals() {
       </section>
       <section class={ui.wrap + " " + styles.story} id="story">
         {step === 0 ? (
-          <div key={selected} class={styles.scene}>
+          <button
+            key={selected}
+            class={styles.scene}
+            aria-label={"Prod the " + name.toLowerCase()}
+          >
             <Animal digit={selected} />
-          </div>
+          </button>
         ) : (
           <div key={step} class={styles.scene}>
             <Viewer

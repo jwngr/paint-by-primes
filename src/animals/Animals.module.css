@@ -43,13 +43,11 @@
   display: block;
   overflow: visible;
 }
-.animals a:is(:hover, :focus-visible) svg {
-  transform: translateY(-10%) rotate(-5deg) scale(1.12);
-}
-:is(.animals a, .scene):is(:hover, :focus-visible) .awake {
+
+.live[data-open] .awake {
   opacity: 1;
 }
-:is(.animals a, .scene):is(:hover, :focus-visible) .lid {
+.live[data-open] .lid {
   opacity: 0;
 }
 .story {
@@ -152,9 +150,6 @@ mark {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .animals svg {
-    transition: transform 0.25s;
-  }
   .scene {
     animation: appear 0.35s;
   }
@@ -164,4 +159,18 @@ mark {
       scale: 0.97;
     }
   }
+}
+.live {
+  display: block;
+  pointer-events: none;
+}
+.live svg {
+  display: block;
+  overflow: visible;
+}
+.scene .live {
+  max-width: 100%;
+}
+.animals > * {
+  min-width: 0;
 }
