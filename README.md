@@ -17,7 +17,7 @@ Body text uses system fonts. The checked-in Fraunces subsets cover headings, the
 
 ## Hosting
 
-Firebase Hosting serves `dist/`. GitHub Actions tests and builds each same-repository PR targeting `master` and publishes a dev preview. After each successful deployment, GitHub Actions creates or updates one PR comment with the preview link, commit and expiration time. The link also appears in the workflow summary. Previews expire seven days after the latest deployment. Pushes to `master` deploy to production after tests and build pass. Both workflows authenticate through Workload Identity Federation.
+Firebase Hosting serves `dist/`. GitHub Actions tests and builds each same-repository PR targeting `main` and publishes a dev preview. After each successful deployment, GitHub Actions creates or updates one PR comment with the preview link, commit and expiration time. The link also appears in the workflow summary. Previews expire seven days after the latest deployment. Pushes to `main` deploy to production after tests and build pass. Both workflows authenticate through Workload Identity Federation.
 
 Run `npm run build` first, then use the Firebase CLI from the repository root. The default project is `dev`. To publish to production, run `firebase deploy --only hosting --project prod`.
 
