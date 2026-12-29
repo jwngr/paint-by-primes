@@ -116,20 +116,20 @@ export function Exhibit({ digit, painting, step, go }: Props) {
   const accent = palette[digit === 0 || digit === 5 ? 3 : 2];
   const slides = [
     {
-      title: "Meet the " + name,
-      body: `See the ${digit}? Let’s turn this whole picture into one enormous number.`,
+      title: "How is this a prime?",
+      body: "It starts with a picture.",
     },
     {
-      title: "Break it into pixels",
-      body: `33 across, 44 down. That’s 1,452 squares in just ${palette.length} colors.`,
+      title: "Pictures are grids",
+      body: `Each of these 1,452 squares has one of ${palette.length} colors.`,
     },
     {
-      title: "A digit for every color",
-      body: "Read each row from left to right. Together they form one 1,452-digit number.",
+      title: "Give every color a digit",
+      body: "Read the rows from left to right, top to bottom. That’s one 1,452-digit number.",
     },
     {
-      title: "It’s prime!",
-      body: `Just ${changes.length} digits changed. Same picture.`,
+      title: `Tweak ${changes.length} ${changes.length === 1 ? "digit" : "digits"} to make a prime`,
+      body: "Its only factors are 1 and itself.",
     },
   ];
   useEffect(() => {
@@ -158,29 +158,45 @@ export function Exhibit({ digit, painting, step, go }: Props) {
         "--yellow": yellow,
       }}
     >
-      <div key={step} class={styles.screen}>
+      {/* Keep the digit canvas mounted through the zoom. Only the edits change. */}
+      <div key={Math.min(step, 2)} class={styles.screen}>
         {step === 0 ? (
           <button class={styles.art} aria-label={"Prod the " + name}>
             {animal}
           </button>
         ) : (
           <div class={styles.art}>
-            <PreviousFrame>
-              {step === 1 ? (
-                animal
-              ) : (
-                <AnimalGrid painting={draft} letters={prime} />
-              )}
-            </PreviousFrame>
+            {!prime && (
+              <PreviousFrame>
+                {step === 1 ? (
+                  animal
+                ) : (
+                  <AnimalGrid painting={draft} letters={false} />
+                )}
+              </PreviousFrame>
+            )}
             <div class={styles.over}>
               <AnimalGrid
-                painting={prime ? painting : draft}
-                background={prime ? yellow : undefined}
+                painting={draft}
                 letters={step >= 2}
                 label={name + " · " + steps[step]}
-                highlights={prime ? changes : undefined}
               />
             </div>
+            {prime && (
+              <div class={styles.edits} aria-hidden="true">
+                {changes.map((i) => (
+                  <mark
+                    key={i}
+                    style={{
+                      gridColumn: (i % painting.width) + 1,
+                      gridRow: Math.floor(i / painting.width) + 1,
+                    }}
+                  >
+                    {digits[i]}
+                  </mark>
+                ))}
+              </div>
+            )}
           </div>
         )}
         {prime && <Counter before={before} after={after} />}

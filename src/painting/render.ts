@@ -19,7 +19,7 @@ interface Options {
   cell?: number;
   letters?: boolean;
   opacity?: number;
-  highlights?: number[];
+  transparentColor?: string;
 }
 
 export function ink(hex: string) {
@@ -63,7 +63,7 @@ export function draw(
   viewport?: { frame: Size; view: View; density: number },
 ) {
   const { width, height, pixels, palette, digits } = painting;
-  const { letters = true, opacity = 1, highlights = [] } = options;
+  const { letters = true, opacity = 1, transparentColor } = options;
   const unit = options.cell ?? 20;
   const frame = viewport?.frame ?? {
     width: width * unit,
@@ -85,7 +85,6 @@ export function draw(
   ctx.textBaseline = "middle";
   ctx.font = "bold " + cell * 0.86 + "px monospace";
   const textColors = palette.map(ink);
-  const marked = new Set(highlights);
   // Round shared edges so fractional pixel sizes don't leave seams.
   for (
     let row = Math.max(0, Math.floor(-top / cell));
@@ -103,10 +102,12 @@ export function draw(
       const right = Math.round(left + (col + 1) * cell);
       const index = row * width + col;
       const color = Number(pixels[index]);
-      ctx.fillStyle = marked.has(index) ? "#ffb42e" : palette[color];
-      ctx.fillRect(x, y, right - x, bottom - y);
+      if (palette[color] !== transparentColor) {
+        ctx.fillStyle = palette[color];
+        ctx.fillRect(x, y, right - x, bottom - y);
+      }
       if (letters) {
-        ctx.fillStyle = marked.has(index) ? "#211c18" : textColors[color];
+        ctx.fillStyle = textColors[color];
         ctx.globalAlpha = opacity;
         ctx.fillText(
           digits[index],

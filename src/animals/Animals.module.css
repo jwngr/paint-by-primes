@@ -51,6 +51,16 @@
 .live[data-open] .lid {
   opacity: 0;
 }
+@media (min-width: 761px) and (max-height: 720px) {
+  .picker h2 {
+    font-size: 32px;
+    margin-bottom: 14px;
+  }
+  .animals {
+    max-width: 150svh;
+    margin: 0 auto 18px;
+  }
+}
 @media (max-width: 760px) {
   .picker h2 {
     margin: 34px 0 18px;
