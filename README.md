@@ -4,7 +4,10 @@ Turn a picture into one large probable prime. The site runs locally in the brows
 
 ## Development
 
-Use Node 22.12+ and run `npm ci`, then `npm run dev`. Run `npm test` for the data and image processing checks. Run `npm run build` and serve `dist/` at the site root. No API or environment variables are required.
+Use Node 22.12+ and run `npm ci`, then `npm run dev`. The main site uses React, TypeScript, CSS Modules and Vite. The studies in `design/` run separately on the dev server.
+
+- `npm test` runs the search engine with the real WebAssembly bindings, checks small searches against exhaustive trial division, verifies a larger result with OpenSSL, and checks the saved data and palette logic.
+- `npm run build` type-checks the project and builds the static site. Serve `dist/` at the site root. No API or environment variables are required.
 
 ## How it fits together
 
@@ -14,3 +17,11 @@ Use Node 22.12+ and run `npm ci`, then `npm run dev`. Run `npm test` for the dat
 - `src/gallery/catalog.json` lists the original images and credits. Each matching file in `public/art` contains precomputed paintings ordered by increasing size. The slider uses every entry, so different pieces can have different steps. The original image opens in the studio.
 
 The initial gallery uses existing outputs from the local prototype/prime-exhibit branch. The nine targets are 256, 625, 1,024, 1,600, 2,500, 3,969, 6,000, 8,000 and 12,000 digits. Actual lengths vary with aspect ratio. No searches run on page load or slider movement.
+
+## Gallery memory
+
+Each exhibit fetches its data when it comes within 120 CSS pixels of the viewport. Leaving that area releases its canvas while keeping the data and selected resolution. The preview canvas is at most 1,024 pixels on its longer side. Zoom changes which cells are drawn. PNG export temporarily allocates a separate canvas with 24 pixels per cell.
+
+## Distribution
+
+The search worker bundles the mini build of gmp-wasm 1.3.2, including GNU MP 6.3.0. The site links to notices, licenses, sources and rebuild instructions in `public/licenses/`. Keep the application source link available for the deployed version and update the notices when changing dependencies.

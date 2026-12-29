@@ -1,0 +1,140 @@
+@font-face {
+  font-family: Fraunces;
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: DM;
+  src: url("@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+:root {
+  background: #fffdf6;
+  color: #251e1a;
+  font:
+    17px DM,
+    sans-serif;
+  --border: #dfdacf;
+  --blue: #235ac7;
+  --serif: Fraunces, Georgia, serif;
+  scroll-padding-top: 18px;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+a,
+input,
+select {
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+a {
+  text-decoration: none;
+}
+button {
+  background: none;
+  padding: 0;
+  border: none;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+h1,
+h2,
+h3 {
+  font: 560 clamp(46px, 5.3vw, 76px)/1.05 var(--serif);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+em {
+  color: var(--blue);
+  font-weight: 500;
+}
+p {
+  font-size: 19px;
+  line-height: 1.5;
+  color: #605851;
+  margin-top: 17px;
+}
+small {
+  display: block;
+  font-weight: 750;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--blue);
+  margin-bottom: 20px;
+}
+h2 {
+  font-size: clamp(42px, 5vw, 64px);
+  margin-bottom: 18px;
+}
+output {
+  float: right;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"] {
+  width: 100%;
+  display: block;
+  accent-color: var(--blue);
+  margin: 12px 0;
+}
+select {
+  border: 1px solid #251e1a33;
+  border-radius: 8px;
+  padding: 6px;
+  font-weight: 650;
+}
+option {
+  color: #251e1a;
+  background: white;
+}
+h3 {
+  font-size: clamp(26px, 3vw, 36px);
+  margin-top: 30px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+:root {
+  --frame-height: clamp(280px, 35vw, 460px);
+}
+label:has(input[type="range"]) {
+  display: block;
+  margin: 28px 0 18px;
+  font-size: 15px;
+  font-weight: 650;
+}
+@media (max-width: 760px) {
+  :root {
+    --frame-height: 320px;
+  }
+  h1 {
+    font-size: clamp(38px, 9vw, 54px);
+  }
+}

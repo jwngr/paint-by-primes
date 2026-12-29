@@ -1,14 +1,10 @@
-/* eslint-env es2021 */
-
-import { init } from "gmp-wasm/dist/mini.esm.js";
-
-const PRIME_IMAGE_MAX_DIGIT_COUNT = 4000;
-
+import type { GMPFunctions } from "gmp-wasm";
+import { maxDigits } from "./protocol";
 const SEARCH_RADIUS = 10000;
 const SIEVE_LIMIT = 100000;
 const PRIMALITY_REPS = 34;
 
-function primesUpTo(limit) {
+function primesUpTo(limit: number) {
   const composite = new Uint8Array(limit + 1);
   const primes = [];
   for (let prime = 2; prime <= limit; prime++) {
@@ -22,28 +18,28 @@ function primesUpTo(limit) {
   return primes;
 }
 
-function getSearchBounds(input) {
-  if (input.length <= 5) {
-    const value = Number(input);
-    return {
-      min: Math.max(-SEARCH_RADIUS, 10 ** (input.length - 1) - value),
-      max: Math.min(SEARCH_RADIUS, 10 ** input.length - 1 - value),
-    };
-  }
-
-  const prefix = input.slice(0, -5);
-  const suffix = Number(input.slice(-5));
+// Clamp the interval to the original digit count, including across long
+// runs of zeros or nines. Only the final, bounded offsets must fit a number.
+function getSearchBounds(input: string) {
+  const n = BigInt(input);
+  const first = 10n ** BigInt(input.length - 1);
+  const low = first - n,
+    high = 10n * first - 1n - n;
   return {
-    min: /^10*$/.test(prefix)
-      ? Math.max(-SEARCH_RADIUS, -suffix)
-      : -SEARCH_RADIUS,
-    max: /^9+$/.test(prefix)
-      ? Math.min(SEARCH_RADIUS, 99999 - suffix)
-      : SEARCH_RADIUS,
+    min: low < -SEARCH_RADIUS ? -SEARCH_RADIUS : Number(low),
+    max: high > SEARCH_RADIUS ? SEARCH_RADIUS : Number(high),
   };
 }
 
-function findNearbyPrime(gmp, input, onProgress) {
+export function findNearbyPrime(
+  gmp: GMPFunctions,
+  input: string,
+  onProgress: (checked: number) => void = () => {},
+) {
+  if (input.length > maxDigits || !/^[1-9][0-9]*$/.test(input))
+    throw new RangeError(
+      "Expected 1 to " + maxDigits + " digits without a leading zero.",
+    );
   const { min, max } = getSearchBounds(input);
   const composite = new Uint8Array(max - min + 1);
   const start = gmp.mpz_t();
@@ -82,20 +78,20 @@ function findNearbyPrime(gmp, input, onProgress) {
       }
 
       const digits = gmp.mpz_to_string(candidate, 10);
-      const edits = [];
+      let edits = 0;
       for (let index = 0; index < input.length; index++) {
-        if (digits[index] !== input[index]) edits.push(index);
+        if (digits[index] !== input[index]) edits++;
       }
       candidates.push({ offset, digits, edits });
     }
 
     candidates.sort((a, b) => {
-      if (a.edits.length !== b.edits.length)
-        return a.edits.length - b.edits.length;
-      // Compare the leftmost changed positions first. A larger index is farther right.
-      for (let index = 0; index < a.edits.length; index++) {
-        if (a.edits[index] !== b.edits[index])
-          return b.edits[index] - a.edits[index];
+      if (a.edits !== b.edits) return a.edits - b.edits;
+      // At the first differing edit, prefer the candidate preserving that pixel.
+      for (let i = 0; i < input.length; i++) {
+        if (a.digits[i] === b.digits[i]) continue;
+        if (a.digits[i] === input[i]) return -1;
+        if (b.digits[i] === input[i]) return 1;
       }
       return Math.abs(a.offset) - Math.abs(b.offset) || b.offset - a.offset;
     });
@@ -124,40 +120,3 @@ function findNearbyPrime(gmp, input, onProgress) {
     gmp.mpz_t_free(candidate);
   }
 }
-
-globalThis.onmessage = async ({ data: input }) => {
-  try {
-    if (
-      !/^[1-9][0-9]*$/.test(input) ||
-      input.length > PRIME_IMAGE_MAX_DIGIT_COUNT
-    ) {
-      globalThis.postMessage({
-        type: "error",
-        message: `Use a digit image with up to ${PRIME_IMAGE_MAX_DIGIT_COUNT} digits that starts with a nonzero digit.`,
-      });
-      return;
-    }
-
-    const { binding } = await init();
-    const primeNumberString = findNearbyPrime(binding, input, (checked) => {
-      globalThis.postMessage({ type: "progress", checked });
-    });
-
-    if (primeNumberString === null) {
-      globalThis.postMessage({
-        type: "error",
-        message:
-          "No nearby prime was found. Try a different digit mapping or pixel size.",
-      });
-      return;
-    }
-
-    globalThis.postMessage({ type: "result", primeNumberString });
-  } catch {
-    globalThis.postMessage({
-      type: "error",
-      message:
-        "The prime search could not run. Try reloading the page or using another browser.",
-    });
-  }
-};

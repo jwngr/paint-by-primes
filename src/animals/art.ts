@@ -22,7 +22,7 @@ export const names = [
   "Octopus",
   "Seahorse",
 ];
-export function animal(i) {
+export function animal(i: number) {
   const body = drawings[i].replace(
     /<g data-eye="([^"]+)"( data-up="true")?\s*\/>/g,
     (_, at, up) =>

@@ -1,0 +1,97 @@
+import { checkPrimeSync } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { init } from "gmp-wasm/dist/mini.esm.js";
+import { findNearbyPrime } from "../src/studio/search";
+import { samples } from "../src/animals/numbers";
+
+const { binding } = await init();
+const search = (n: string) => findNearbyPrime(binding, n);
+
+// An independent oracle for small cases. Enumerate every number with the same
+// length and rank by edit count, then the binary mask of changed positions.
+function prime(n: number) {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
+}
+function expected(n: number) {
+  const s = String(n);
+  const first = 10 ** (s.length - 1);
+  let best: number[] | undefined;
+  let answer = "";
+  for (
+    let p = Math.max(first, n - 10000);
+    p <= Math.min(first * 10 - 1, n + 10000);
+    p++
+  ) {
+    if (!prime(p)) continue;
+    const mask = Array.from(s, (digit, i) => Number(digit !== String(p)[i]));
+    const rank = [
+      mask.reduce((a, b) => a + b, 0),
+      parseInt(mask.join(""), 2),
+      Math.abs(p - n),
+      -p,
+    ];
+    const diff = rank.findIndex((v, i) => v !== best?.[i]);
+    if (!best || rank[diff] < best[diff]) {
+      best = rank;
+      answer = String(p);
+    }
+  }
+  return answer;
+}
+test("all one and two digit inputs agree with exhaustive trial division and edit ranking", () => {
+  for (let i = 1; i < 100; i++)
+    assert.equal(search(String(i)), expected(i), String(i));
+});
+test("preserves the grid at powers of ten and across long carries and borrows", () => {
+  for (const n of [
+    100, 999, 1000, 9999, 10000, 10001, 99999, 100000, 100001, 999999, 1000000,
+    1299999, 9999999,
+  ]) {
+    assert.equal(search(String(n)), expected(n), String(n));
+  }
+});
+test("a prime is unchanged, even when it is itself a sieve divisor", () => {
+  for (const p of ["2", "97", "101", "65537", "2147483647"])
+    assert.equal(search(p), p);
+});
+test("rejects composites with no factor in the small-prime sieve", () => {
+  const n = 100003 * 100019;
+  assert.ok(prime(100003) && prime(100019));
+  const result = Number(search(String(n)));
+  assert.notEqual(result, n);
+  assert.ok(prime(result));
+  assert.ok(Math.abs(result - n) <= 10000);
+});
+test("rejects malformed grids and oversized input before the search", () => {
+  for (const n of ["", "0", "0002", "1.2", "-7", " 7", "7\n", "1".repeat(4001)])
+    assert.throws(() => search(n), RangeError);
+});
+test("the real 1,452-digit seahorse passes GMP and its original is composite", () => {
+  const { digits, prime } = samples[9];
+  assert.equal(BigInt(digits) % 3n, 0n);
+  assert.equal(search(prime), prime);
+});
+test("a 256-digit composite image becomes a same-width probable prime confirmed independently by OpenSSL", () => {
+  const earth = JSON.parse(readFileSync("public/art/earth.json", "utf8"))[0];
+  // Preserve the artwork's prefix but force a composite ending.
+  const input = earth.digits.slice(0, -1) + "0";
+  const result = search(input);
+  assert.ok(result);
+  assert.equal(result.length, 256);
+  const delta = BigInt(result) - BigInt(input);
+  assert.ok(delta !== 0n && delta >= -10000n && delta <= 10000n);
+  assert.ok(checkPrimeSync(BigInt(result)));
+});
+
+test("protecting pixels beats numerical distance, with deterministic ties", () => {
+  // 89 is closest to 90, but 97 preserves the first pixel.
+  assert.equal(search("90"), "97");
+  // 13 and 17 preserve the same digit and are equally far away.
+  assert.equal(search("15"), "17");
+  // 23 and 29 both preserve the first pixel. 23 is nearer.
+  assert.equal(search("25"), "23");
+});

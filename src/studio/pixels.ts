@@ -1,19 +1,20 @@
-export function dimensions(ratio, target) {
+import { maxDigits } from "./protocol";
+export function dimensions(ratio: number, target: number) {
   const width = Math.max(
     1,
     Math.min(target, Math.round(Math.sqrt(target * ratio))),
   );
   const height = Math.max(1, Math.round(target / width));
-  return { width, height: Math.min(height, Math.floor(4000 / width)) };
+  return { width, height: Math.min(height, Math.floor(maxDigits / width)) };
 }
 
 // Split the color cloud along its widest channel, keeping frequent colors prominent.
-export function quantize(colors) {
+export function quantize(colors: number[][]) {
   const boxes = [[...colors]];
   while (boxes.length < 10) {
     let best = 0,
-      index,
-      axis;
+      index = 0,
+      axis = 0;
     boxes.forEach((box, i) => {
       for (let channel = 0; channel < 3; channel++) {
         const values = box.map((rgb) => rgb[channel]);
@@ -50,7 +51,7 @@ export function quantize(colors) {
   return { palette, pixels: colors.map((p) => ids.get(p)).join("") };
 }
 
-export function pixelate(image, target) {
+export function pixelate(image: HTMLImageElement, target: number) {
   const { width, height } = dimensions(
     image.naturalWidth / image.naturalHeight,
     target,
@@ -58,7 +59,7 @@ export function pixelate(image, target) {
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d")!;
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, width, height);
   ctx.imageSmoothingQuality = "high";

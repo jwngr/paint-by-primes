@@ -1,0 +1,53 @@
+.studio {
+  composes: block from "../App.module.css";
+  max-width: 980px;
+}
+.drop,
+.editor {
+  margin-top: 40px;
+  padding: 48px;
+  border-radius: 26px;
+}
+.drop {
+  border: 2px dashed #9badd1;
+  background: #edf3ff;
+}
+.drop p {
+  margin: 10px auto 25px;
+  font-size: 16px;
+}
+.editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  text-align: left;
+  background: #edf3ff;
+  align-items: center;
+}
+.settings {
+  min-width: 0;
+}
+.settings h3 {
+  overflow-wrap: anywhere;
+  margin: 0 0 12px;
+}
+.palette {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.status {
+  margin: 20px 0;
+  font-size: 16px;
+}
+
+@media (max-width: 760px) {
+  .editor {
+    grid-template-columns: 100%;
+    gap: 36px;
+  }
+  .drop,
+  .editor {
+    padding: 24px 16px;
+  }
+}
