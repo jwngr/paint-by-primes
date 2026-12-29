@@ -1,0 +1,353 @@
+.exhibit {
+  --cream: #fff6d7;
+  --tone: color-mix(in srgb, var(--accent) 59%, #17140f);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--cream);
+  text-align: center;
+  border-radius: 34px;
+  width: min(1200px, 91%);
+  margin: auto;
+}
+.exhibit[data-prime="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--yellow);
+}
+.screen {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 24px 0;
+}
+[data-prime="true"] .screen {
+  overflow: clip;
+}
+.art {
+  position: relative;
+  width: clamp(280px, calc((100svh - 332px) * 0.75), 490px);
+  aspect-ratio: 33/44;
+}
+.art svg,
+.art canvas,
+.art span {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.under,
+.over {
+  position: absolute;
+  inset: 0;
+}
+.under,
+.counter {
+  display: none;
+}
+.caption {
+  display: grid;
+  padding: 0 12px 22px;
+}
+.caption > div {
+  grid-area: 1/1;
+}
+.caption [aria-hidden="true"] {
+  visibility: hidden;
+}
+.caption h2 {
+  font-size: clamp(38px, 4vw, 62px);
+  margin-bottom: 10px;
+}
+.caption p {
+  font-size: clamp(16px, 1.35vw, 21px);
+  max-width: 38ch;
+  margin: auto;
+  color: inherit;
+  line-height: 1.38;
+  text-wrap: balance;
+}
+.tail {
+  font: bold clamp(21px, 2vw, 28px) monospace;
+  margin-bottom: 7px;
+}
+.tail mark {
+  background: var(--ink);
+  color: var(--yellow);
+}
+.dock,
+.tabs,
+.moves,
+.next {
+  display: flex;
+  align-items: center;
+}
+.dock {
+  width: min(92%, 960px);
+  margin: auto;
+  gap: 24px;
+  border-top: 1px solid #221d1526;
+  padding: 20px 0 26px;
+}
+.moves {
+  gap: 8px;
+}
+.round,
+.next {
+  height: 50px;
+  border-radius: 50px;
+  font-weight: 650;
+}
+.round {
+  width: 50px;
+  border: 1px solid #221d1559;
+  font-size: 23px;
+}
+.round:first-child {
+  font-size: 16px;
+}
+.next {
+  width: 180px;
+  background: var(--tone);
+  color: white;
+  justify-content: center;
+  gap: 14px;
+}
+.next span {
+  font-size: 22px;
+}
+.next:hover,
+[data-prime="true"] .next {
+  background: var(--ink);
+}
+.tabs {
+  flex: 1;
+  position: relative;
+  gap: 0;
+}
+.tabs:before,
+.tabs:after {
+  content: "";
+  position: absolute;
+  left: 12.5%;
+  top: 14px;
+  width: 75%;
+  height: 2px;
+  background: #27241630;
+}
+.tabs:after {
+  background: var(--tone);
+  transform: scaleX(var(--progress));
+  transform-origin: left;
+}
+.tabs button {
+  position: relative;
+  flex: 1;
+  z-index: 1;
+  padding: 31px 0 5px;
+  font-weight: 650;
+  font-size: clamp(14px, 1.5vw, 16px);
+  color: #655c49;
+  background: none;
+}
+.tabs button:before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 15px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #b5ab94;
+  box-shadow: 0 0 0 4px var(--cream);
+}
+.tabs button:has(~ [aria-pressed="true"]):before {
+  background: var(--tone);
+}
+.tabs button[aria-pressed="true"],
+.tabs button:hover {
+  color: var(--ink);
+}
+.tabs button[aria-pressed="true"]:before {
+  width: 15px;
+  height: 15px;
+  background: var(--accent);
+  border: 2px solid var(--tone);
+}
+
+[data-prime="true"] .tabs button::before {
+  box-shadow: none;
+}
+@media (max-width: 760px) {
+  .exhibit {
+    width: 100%;
+    border-radius: 0;
+  }
+  .screen {
+    padding: 18px 0;
+  }
+  .art {
+    width: min(88vw, max(218px, calc((100svh - 335px) * 0.75)), 440px);
+  }
+  .caption {
+    padding-bottom: 18px;
+  }
+  .caption h2 {
+    font-size: clamp(27px, 8.6vw, 41px);
+    margin-bottom: 8px;
+  }
+  .caption p {
+    font-size: 16px;
+    max-width: 35ch;
+  }
+  .dock {
+    flex-direction: column;
+    gap: 12px;
+    padding: 6px 0 18px;
+  }
+  .tabs {
+    width: 100%;
+  }
+  .round,
+  .next {
+    height: 46px;
+  }
+  .round {
+    width: 46px;
+  }
+  .next {
+    width: 158px;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabs::after {
+    transition: transform 0.45s;
+  }
+  .caption [aria-hidden="false"] h2 {
+    animation: label-in 0.36s ease-out;
+  }
+  button.art {
+    animation: pop 0.42s ease-out;
+  }
+  .under {
+    display: block;
+    animation: hide 0.66s step-end forwards;
+  }
+  .over {
+    animation: wipe 0.66s ease-in-out;
+  }
+  [data-prime="true"] .art {
+    animation: dive 2.55s cubic-bezier(0.68, 0, 0.22, 1);
+    transform-origin: 92% 98%;
+  }
+  [data-prime="true"] .under {
+    animation-duration: 1.46s;
+  }
+  [data-prime="true"] .over {
+    animation: reveal 0.28s 1.18s backwards;
+  }
+  .exhibit[data-prime="true"]::before {
+    animation: bloom 0.78s 1.12s cubic-bezier(0.32, 0.12, 0.2, 1) backwards;
+  }
+  .counter {
+    display: flex;
+    position: absolute;
+    gap: 7px;
+    font: bold min(12vw, 10svh) / 1.4 monospace;
+    animation: flash 2.55s both;
+    pointer-events: none;
+  }
+  .counter span {
+    width: 0.87em;
+    height: 1.4em;
+    overflow: hidden;
+    border-radius: 0.14em;
+    background: var(--ink);
+    color: white;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .counter .flip {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  .counter i,
+  .counter b {
+    display: block;
+    font-style: normal;
+  }
+  .flip i {
+    animation: roll 0.78s 0.78s cubic-bezier(0.17, 0.7, 0.28, 1) both;
+  }
+  @keyframes roll {
+    to {
+      transform: translateY(-75%);
+    }
+  }
+  @keyframes label-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  @keyframes hide {
+    to {
+      visibility: hidden;
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes bloom {
+    from {
+      clip-path: circle(0% at 50% 42%);
+    }
+    to {
+      clip-path: circle(90% at 50% 42%);
+    }
+  }
+  @keyframes wipe {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes pop {
+    from {
+      scale: 0.87;
+      opacity: 0.2;
+    }
+  }
+  @keyframes dive {
+    0%,
+    100% {
+      transform: none;
+    }
+    32%,
+    72% {
+      transform: translate(-6%, 0) scale(4.8);
+      opacity: 0.24;
+    }
+  }
+  @keyframes flash {
+    0%,
+    22%,
+    88%,
+    100% {
+      opacity: 0;
+      scale: 0.72;
+    }
+    33%,
+    72% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+}
