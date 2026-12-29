@@ -1,5 +1,6 @@
 import { Eye } from "./Eye";
 import {
+  opacity,
   bell,
   pivot,
   pulse,
@@ -81,7 +82,7 @@ function spurt(parts: Parts, v: Variation, age: number) {
   v.jets.forEach((jet, i) => {
     const u = age / jet.duration;
     const visible = u > 0 && u < 1.32;
-    parts["spray" + i].setAttribute("opacity", visible ? "1" : "0");
+    opacity(parts["spray" + i], Number(visible));
     if (!visible) return;
     if (v.pair) place(parts["spray" + i], 0, 0, v.pair.size, v.pair.angle);
     const point = (t: number) => [

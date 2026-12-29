@@ -44,6 +44,7 @@ export function Alligator() {
 
 export function animate({
   parts,
+  changed,
   age,
   x,
   y,
@@ -70,21 +71,24 @@ export function animate({
     53 *
       smooth((age - 0.43 - lag) / 0.17) *
       (1 - smooth((age - 0.61 - lag) / 0.41));
+  const curve = bend(0.12);
   parts.face.setAttribute("transform", `translate(${headX} ${headY})`);
   parts.back.setAttribute(
     "d",
     `M${322 + headX} ${196 + headY}L${486 + headX} ${253 + headY}
-    Q${339 + bend(0.12)} 448 218 638C150 742 30 644 93 554Q${208 + bend(0.12)} 375 ${322 + headX} ${196 + headY}`,
+    Q${339 + curve} 448 218 638C150 742 30 644 93 554Q${208 + curve} 375 ${322 + headX} ${196 + headY}`,
   );
   // One rigid group follows the middle of the back.
   parts.spots.setAttribute(
     "transform",
-    `translate(${0.24 * headX + 0.5 * bend(0.12)} ${0.24 * headY})`,
+    `translate(${0.24 * headX + 0.5 * curve} ${0.24 * headY})`,
   );
 
   // Follow the pointer with a small sniff. On click both lips change
   // curvature, with the upper teeth riding along the snout's lower edge.
   const sniff = idle * (attention * (0.6 - 0.4 * y) + 0.43 * gesture);
+  const resting = sniff === 0 && gape === 0 && strike === 0;
+  if (!changed("resting", resting) && resting) return;
   const flare = sniff * (0.24 + 0.15 * breath);
   const noseX = 8 + 14 * gape - 10 * sniff;
   const rise = 103 * gape + 24 * sniff - 9 * strike;

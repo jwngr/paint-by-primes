@@ -51,6 +51,7 @@ export function Swan() {
 export function animate({
   parts,
   pose,
+  changed,
   body,
   age,
   t,
@@ -75,13 +76,8 @@ export function animate({
     move(hx - 211, hy - 180) +
       pivot(211, 180, breath * 4 + 18 * attention + leap * 35),
   );
-  pose(
-    "lower",
-    pivot(
-      150,
-      216,
-      -42 * (bell((age - 0.18) / 0.64) + 0.65 * bell((age - 0.82) / 0.4)),
-    ),
-  );
+  const angle =
+    -42 * (bell((age - 0.18) / 0.64) + 0.65 * bell((age - 0.82) / 0.4));
+  if (changed("lower", angle)) pose("lower", pivot(150, 216, angle));
   flap(parts, variant, 2, age, t, attention, gesture);
 }

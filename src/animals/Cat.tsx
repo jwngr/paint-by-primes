@@ -5,14 +5,12 @@ const { sin } = Math;
 // also form the ends of the orange tail, so the colors stay registered.
 function tuckedTail(c: number, swish: number) {
   const angle = -c * 0.42;
+  const cosine = Math.cos(angle),
+    sine = sin(angle);
   const point = (dx: number, dy: number) =>
     [
-      140 + 48 * c + dx * Math.cos(angle) - dy * Math.sin(angle),
-      422 +
-        50 * c +
-        swish * (1 - c) +
-        dx * Math.sin(angle) +
-        dy * Math.cos(angle),
+      140 + 48 * c + dx * cosine - dy * sine,
+      422 + 50 * c + swish * (1 - c) + dx * sine + dy * cosine,
     ].join(" ");
   const start = point(0, 0);
   const end = point(3, 84);
@@ -77,10 +75,13 @@ function curlTabby(
   parts: Record<string, SVGElement>,
   c: number,
   swish: number,
+  redrawCoat: boolean,
 ) {
-  const belly = Math.min(1, c * 1.27);
-  const coat = `M${196 - 61 * c} ${140 + c * 162}C${364 - 94 * c} ${38 + c * 67} ${596 - c * 91} 208 ${415 + c * 82} 362C${600 - c * 75} 484 480 699 239 665L${178 - 86 * belly} 567C${334 - 253 * belly} 604 ${387 - 283 * belly} 437 ${242 - 113 * belly} 418Q${146 - 18 * c} 397 ${224 - 75 * c} 362C${377 - 223 * c} 335 ${327 - 145 * c} ${187 + 62 * c} ${196 - 61 * c} ${250 + c * 52}Z`;
-  parts.coat.setAttribute("d", coat);
+  if (redrawCoat) {
+    const belly = Math.min(1, c * 1.27);
+    const coat = `M${196 - 61 * c} ${140 + c * 162}C${364 - 94 * c} ${38 + c * 67} ${596 - c * 91} 208 ${415 + c * 82} 362C${600 - c * 75} 484 480 699 239 665L${178 - 86 * belly} 567C${334 - 253 * belly} 604 ${387 - 283 * belly} 437 ${242 - 113 * belly} 418Q${146 - 18 * c} 397 ${224 - 75 * c} 362C${377 - 223 * c} 335 ${327 - 145 * c} ${187 + 62 * c} ${196 - 61 * c} ${250 + c * 52}Z`;
+    parts.coat.setAttribute("d", coat);
+  }
   const { base, tip } = tuckedTail(c, swish);
   parts.tailBase.setAttribute("d", base);
   parts.tailTip.setAttribute("d", tip);
@@ -89,6 +90,7 @@ function curlTabby(
 export function animate({
   parts,
   pose,
+  changed,
   body,
   t,
   x,
@@ -107,12 +109,10 @@ export function animate({
       `scale(${1 - 0.12 * tuck})` +
       move(-234, -208),
   );
-  pose(
-    "ear",
-    pivot(147, 136, (gesture * 10 * sin(t * 8) + wiggle * 17) * 0.72),
-  );
+  const ear = (gesture * 10 * sin(t * 8) + wiggle * 17) * 0.72;
+  if (changed("ear", ear)) pose("ear", pivot(147, 136, ear));
   body.stretch = 0;
-  curlTabby(parts, tuck, breath * 8 + x * 6);
+  curlTabby(parts, tuck, breath * 8 + x * 6, changed("coat", tuck));
   pose(
     "whiskers",
     pulse(234, 249, 1 + 0.018 * breath, 1 + 0.1 * sin(t * 2) + 0.13 * curl),

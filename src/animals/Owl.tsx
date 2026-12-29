@@ -1,5 +1,13 @@
 import { Eye } from "./Eye";
-import { bell, smooth, move, pivot, pulse, type Motion } from "./motion";
+import {
+  opacity,
+  bell,
+  smooth,
+  move,
+  pivot,
+  pulse,
+  type Motion,
+} from "./motion";
 const { sin, PI } = Math;
 
 export function Owl() {
@@ -112,7 +120,7 @@ export function animate({
     move(drift * 9 + x * 9, pitch * 0.45 + (6 * sin(t - 0.8) + wiggle * 16)),
   );
   const rear = Math.max(0, -Math.cos(yaw));
-  parts.nape.setAttribute("opacity", String(rear));
+  opacity(parts.nape, rear);
   pose(
     "nape",
     move(270 - 158 * sin(yaw), 145) + `scale(${rear} 1)` + move(-270, -145),

@@ -1,5 +1,13 @@
 import { Eye } from "./Eye";
-import { bell, smooth, move, pivot, pulse, type Motion } from "./motion";
+import {
+  opacity,
+  bell,
+  smooth,
+  move,
+  pivot,
+  pulse,
+  type Motion,
+} from "./motion";
 const { sin } = Math;
 
 export function Giraffe() {
@@ -92,6 +100,7 @@ export function Giraffe() {
 export function animate({
   parts,
   pose,
+  changed,
   body,
   age,
   t,
@@ -134,9 +143,10 @@ export function animate({
   const pull = 1 - smooth((age - 0.81) / 0.24);
   const tongue = extend * pull;
 
-  pose("tongue", `scale(${tongue})`);
-
-  parts.tongue.setAttribute("opacity", tongue > 0 ? "1" : "0");
+  if (changed("tongue", tongue)) {
+    pose("tongue", `scale(${tongue})`);
+    opacity(parts.tongue, Number(tongue > 0));
+  }
   const sniff = sin(3 * t) * (1 + attention + gesture);
   pose(
     "ear",
