@@ -227,13 +227,17 @@ export function startAnimation(
       shadow.setAttribute("rx", "184");
     } else if (visible) frame = requestAnimationFrame(tick);
   }
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  // A queued visibility notification can arrive after the picture unmounts.
+  let disposed = false;
+  const observer = new IntersectionObserver((entries) => {
+    if (disposed) return;
+    visible = entries[entries.length - 1].isIntersecting;
     if (!reduced.matches) syncMotion();
   });
   reduced.addEventListener("change", syncMotion);
   observer.observe(stage);
   return () => {
+    disposed = true;
     observer.disconnect();
     reduced.removeEventListener("change", syncMotion);
     cancelAnimationFrame(frame);
