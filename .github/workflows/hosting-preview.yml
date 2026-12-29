@@ -2,7 +2,7 @@ name: Firebase preview
 
 on:
   pull_request:
-    branches: [master]
+    branches: [main]
 
 concurrency:
   group: preview-${{ github.event.number }}
