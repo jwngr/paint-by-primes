@@ -25,6 +25,11 @@ test("every gallery stop has a number and color for every cell", () => {
 test("all animals fit the walkthrough and the seahorse changes exactly its last four digits", () => {
   assert.equal(samples.length, 10);
   for (const { digits, prime, colors } of samples) {
+    assert.ok(colors.length <= 10);
+    assert.equal(new Set(digits).size, colors.length);
+    assert.match(digits, /^[1-9][0-9]+$/);
+    assert.match(prime, /^[1-9][0-9]+[1379]$/);
+    assert.notEqual(digits, prime);
     assert.equal(digits.length, 33 * 44);
     assert.equal(prime.length, digits.length);
     assert.ok([...digits].every((n) => colors[+n]));
@@ -33,7 +38,7 @@ test("all animals fit the walkthrough and the seahorse changes exactly its last 
   assert.equal(BigInt(digits) % 3n, 0n);
   assert.equal(digits.slice(0, -4), prime.slice(0, -4));
   assert.equal(digits.slice(-4), "1111");
-  assert.equal(prime.slice(-4), "6053");
+  for (let i = 1; i <= 4; i++) assert.notEqual(prime.at(-i), digits.at(-i));
 });
 test("portrait, landscape and square sizes fit the browser search limit", () => {
   for (const ratio of [0.1, 0.5, 1, 1.5, 10]) {

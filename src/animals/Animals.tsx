@@ -24,6 +24,7 @@ export function Animals() {
   }, []);
   const { name } = animals[selected];
   const { digits, colors, prime } = samples[selected];
+  const digitSum = [...digits].reduce((sum, d) => sum + Number(d), 0);
   const changes = Array.from(prime, (d, i) =>
     d !== digits[i] ? i : -1,
   ).filter((i) => i >= 0);
@@ -113,8 +114,8 @@ export function Animals() {
                 </div>
                 Read left to right, one row after another. That’s one enormous
                 number.{" "}
-                {selected === 9 &&
-                  "Its digits add up to 2,712, so it’s divisible by 3."}
+                {digitSum % 3 === 0 &&
+                  `Its digits add up to ${digitSum.toLocaleString("en-US")}, so it’s divisible by 3.`}
               </>
             )}
             {step === 3 && (

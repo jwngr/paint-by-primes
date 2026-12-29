@@ -30,6 +30,10 @@ Run `npm run build` first, then use the Firebase CLI from the repository root. T
 
 The initial gallery uses existing outputs from the local prototype/prime-exhibit branch. The nine targets are 256, 625, 1,024, 1,600, 2,500, 3,969, 6,000, 8,000 and 12,000 digits. Actual lengths vary with aspect ratio. No searches run on page load or slider movement.
 
+## Regenerating animal grids
+
+Run `npm install --no-save playwright` and start `npm run dev`. With Chrome installed, run `node --import tsx scripts/animals.mjs http://localhost:5173` in a second terminal using the printed dev server URL. The script samples the ten resting SVGs, uses GMP to find probable primes for changed grids and recheck the rest, and writes `src/animals/numbers.ts`. Run `npm test` to check the walkthrough, particularly the seahorse example. Gallery files are independent.
+
 ## Gallery memory
 
 Each exhibit fetches its data when it comes within 120 CSS pixels of the viewport. Leaving that area releases its canvas while keeping the data and selected resolution. The preview canvas is at most 1,024 pixels on its longer side. Zoom changes which cells are drawn. PNG export temporarily allocates a separate canvas with 24 pixels per cell.
