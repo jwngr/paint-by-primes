@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { draw, type Painting } from "../painting/render";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { AnimalGrid } from "./AnimalGrid";
+import type { Painting } from "../painting/render";
 import { Animal, animals } from "./Animal";
 import styles from "./Poster.module.css";
 
@@ -35,14 +36,6 @@ function Header() {
       <a href="#studio">Make your own ↗</a>
     </header>
   );
-}
-
-function Digits({ painting }: { painting: Painting }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    draw(ref.current!, painting, { cell: 26 });
-  }, [painting]);
-  return <canvas ref={ref} />;
 }
 
 export function Poster({
@@ -126,7 +119,7 @@ export function Poster({
           >
             {revealed ? (
               <>
-                <Digits painting={painting} />
+                <AnimalGrid painting={painting} />
                 <span class={styles.back}>Back to art ↺</span>
               </>
             ) : (

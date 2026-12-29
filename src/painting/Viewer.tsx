@@ -8,9 +8,6 @@ interface Props {
   title: string;
   visible?: boolean;
   draft?: boolean;
-  letters?: boolean;
-  highlights?: number[];
-  compact?: boolean;
 }
 
 export function Viewer({
@@ -18,9 +15,6 @@ export function Viewer({
   title,
   visible = true,
   draft = false,
-  letters = true,
-  highlights,
-  compact = false,
 }: Props) {
   const surface = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
@@ -39,9 +33,7 @@ export function Viewer({
         canvas,
         painting,
         {
-          letters,
-          highlights,
-          opacity: compact || view.zoom >= 2 ? 0.95 : 0.48,
+          opacity: view.zoom >= 2 ? 0.95 : 0.48,
         },
         {
           frame: {
@@ -54,7 +46,7 @@ export function Viewer({
       );
     };
     if (visible) paint.current();
-  }, [painting, visible, view, letters, highlights, compact]);
+  }, [painting, visible, view]);
   useLayoutEffect(() => {
     const canvas = surface.current;
     if (!visible || !canvas) return;
@@ -101,7 +93,7 @@ export function Viewer({
     return () => container.removeEventListener("wheel", wheel);
   }, [painting]);
   return (
-    <div class={compact ? styles.compact : styles.viewer}>
+    <div class={styles.viewer}>
       <div
         ref={frame}
         class={styles.viewport}

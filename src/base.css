@@ -20,7 +20,6 @@
 }
 :root {
   --frame-height: clamp(280px, 35vw, 460px);
-  --story-height: 350px;
   --ink: #251e1a;
   --paper: #fffdf6;
   --control-border: 1px solid #251e1a42;
@@ -133,7 +132,6 @@ label:has(input[type="range"]) {
 @media (max-width: 760px) {
   :root {
     --frame-height: 320px;
-    --story-height: 240px;
   }
   h1 {
     font-size: clamp(38px, 9vw, 54px);

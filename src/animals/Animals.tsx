@@ -3,7 +3,7 @@ import { Poster, order } from "./Poster";
 import { Animal, animals } from "./Animal";
 import { samples } from "./numbers";
 import { ink } from "../painting/render";
-import { Viewer } from "../painting/Viewer";
+import { AnimalGrid } from "./AnimalGrid";
 import ui from "../App.module.css";
 import styles from "./Animals.module.css";
 
@@ -25,17 +25,53 @@ export function Animals() {
   }, []);
   const { name } = animals[selected];
   const { digits, colors, prime } = samples[selected];
-  const digitSum = [...digits].reduce((sum, d) => sum + Number(d), 0);
   const changes = Array.from(prime, (d, i) =>
     d !== digits[i] ? i : -1,
   ).filter((i) => i >= 0);
-  const start = changes[0];
-  const span = digits.length - start;
-  const titles = [
-    `Meet the ${name.toLowerCase()}.`,
-    "Break it into squares.",
-    "Give each color a digit.",
-    "Make it prime.",
+  // Include one unchanged digit for context in the magnified ending.
+  const start = Math.max(0, changes[0] - 1);
+  const slides = [
+    {
+      title: `Meet the ${name.toLowerCase()}.`,
+      body: `See the ${selected}? Let’s turn the whole picture into one huge number.`,
+    },
+    {
+      title: "Make pixels.",
+      body: `33 across × 44 down. That’s 1,452 squares in ${colors.length} colors.`,
+    },
+    {
+      title: "Give colors digits.",
+      body: (
+        <>
+          <div class={styles.key}>
+            {colors.map((color, i) => (
+              <b key={i} style={{ background: color, color: ink(color) }}>
+                {i}
+              </b>
+            ))}
+          </div>
+          Read left to right, row by row. You’ve got a 1,452-digit number.
+        </>
+      ),
+    },
+    {
+      title: "Make it prime.",
+      body: (
+        <>
+          <div class={styles.ending}>
+            <span>…{digits.slice(start)}</span> →{" "}
+            <span>
+              …
+              {Array.from(prime.slice(start), (d, i) =>
+                digits[start + i] === d ? d : <mark key={i}>{d}</mark>,
+              )}
+            </span>
+          </div>
+          Only {changes.length} digits changed. The only factors now are 1 and
+          the number itself.
+        </>
+      ),
+    },
   ];
   const painting = {
     width: 33,
@@ -89,63 +125,33 @@ export function Animals() {
           </button>
         ) : (
           <div key={step} class={styles.scene}>
-            <Viewer
-              painting={step === 3 ? painting : { ...painting, digits }}
-              title={name}
-              compact
-              letters={step >= 2}
-              draft={step !== 3}
-              highlights={step === 3 ? changes : undefined}
-            />
+            <div class={styles.grid}>
+              <AnimalGrid
+                painting={step === 3 ? painting : { ...painting, digits }}
+                label={name + " · " + steps[step]}
+                letters={step >= 2}
+                highlights={step === 3 ? changes : undefined}
+              />
+              {step === 3 && (
+                <span
+                  class={styles.ring}
+                  style={{
+                    width:
+                      ((digits.length - start) / painting.width) * 100 + "%",
+                  }}
+                />
+              )}
+            </div>
           </div>
         )}
         <div class={styles.lesson}>
-          <small>How it works</small>
-          <h2>{titles[step]}</h2>
-          <div class={styles.explanation} aria-live="polite">
-            {step === 0 && (
-              <>
-                You can see the digit {selected}. The number hidden in this
-                picture is much, much longer. Let’s build it together.
-              </>
-            )}
-            {step === 1 && (
-              <>
-                Shrink the picture to 33 squares across and 44 down. Each of the
-                1,452 squares gets one of {colors.length} colors.
-              </>
-            )}
-            {step === 2 && (
-              <>
-                <div class={styles.key}>
-                  {colors.map((color, i) => (
-                    <b key={i} style={{ background: color, color: ink(color) }}>
-                      {i}
-                    </b>
-                  ))}
-                </div>
-                Read left to right, one row after another. That’s one enormous
-                number.{" "}
-                {digitSum % 3 === 0 &&
-                  `Its digits add up to ${digitSum.toLocaleString("en-US")}, so it’s divisible by 3.`}
-              </>
-            )}
-            {step === 3 && (
-              <>
-                A prime has only two positive divisors, 1 and itself. We tried
-                nearby numbers until one passed our prime tests. We changed{" "}
-                {changes.length === span
-                  ? "just the last " + span
-                  : changes.length + " of the last " + span}{" "}
-                digits and kept the colors in place.
-                <div class={styles.ending}>
-                  …{digits.slice(start)} → …
-                  {Array.from(prime.slice(start), (d, i) =>
-                    digits[start + i] === d ? d : <mark key={i}>{d}</mark>,
-                  )}
-                </div>
-              </>
-            )}
+          <div class={styles.copy} aria-live="polite">
+            {slides.map(({ title, body }, i) => (
+              <div key={i} aria-hidden={step !== i}>
+                <h2>{title}</h2>
+                {body}
+              </div>
+            ))}
           </div>
           <div class={styles.steps}>
             {steps.map((label, i) => (

@@ -36,6 +36,12 @@
   border: 2px solid transparent;
   border-radius: 20%;
 }
+@media (hover: hover) and (pointer: fine) {
+  .animals button[aria-pressed="false"]:hover {
+    background: #f6ffad;
+    border-color: #2637ff;
+  }
+}
 .animals button[aria-pressed="true"] {
   background: #e8ff32;
   border-color: currentColor;
@@ -67,13 +73,13 @@
 }
 .story {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   background: #fff6d7;
   border-radius: 34px;
-  min-height: 540px;
-  padding: 50px 6%;
-  gap: 7%;
+  --art: clamp(360px, 40vw, 500px);
+  padding: 32px 5%;
+  gap: 5%;
 }
 .scene {
   display: grid;
@@ -81,17 +87,48 @@
   justify-items: center;
   min-width: 0;
 }
-.scene svg {
-  height: var(--story-height);
+.scene svg,
+.grid {
+  display: block;
+  height: var(--art);
   max-width: 100%;
 }
-.lesson h2 {
-  font-size: clamp(36px, 4.5vw, 60px);
+.grid {
+  position: relative;
+  aspect-ratio: 33/44;
 }
-.explanation {
-  font-size: 19px;
-  line-height: 1.55;
-  max-width: 26em;
+.grid canvas {
+  width: 100%;
+  display: block;
+}
+.ring {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: calc(100% / 44);
+  outline: 3px solid #2637ff;
+  outline-offset: 3px;
+  border-radius: 999px;
+}
+.lesson h2 {
+  font-size: clamp(32px, 4vw, 54px);
+  margin-bottom: 12px;
+}
+/* All steps size the same grid cell, keeping the navigation still as text wraps. */
+.copy {
+  display: grid;
+  font-size: 18px;
+  line-height: 1.4;
+}
+.copy > div {
+  grid-area: 1/1;
+}
+.copy [aria-hidden="true"] {
+  visibility: hidden;
+}
+.actions button:last-child {
+  min-width: 10em;
+  justify-content: center;
 }
 .key,
 .actions,
@@ -101,7 +138,8 @@
   align-items: center;
 }
 .key {
-  margin: 15px 0;
+  gap: 4px;
+  margin-bottom: 10px;
 }
 .key b {
   display: grid;
@@ -112,7 +150,7 @@
   border: 1px solid #22191122;
 }
 .steps {
-  margin: 32px 0 24px;
+  margin: 20px 0 16px;
 }
 .steps button {
   border-top: 3px solid #27190827;
@@ -127,10 +165,14 @@
   color: #231b14;
 }
 .ending {
-  font: bold 22px monospace;
-  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font: bold clamp(19px, 2.4vw, 32px)/1.2 monospace;
+  margin-bottom: 10px;
 }
-mark {
+.ending mark {
+  color: var(--ink);
   background: #ffb42e;
 }
 @media (max-width: 760px) {
@@ -145,19 +187,54 @@ mark {
   }
   .story {
     grid-template-columns: 100%;
-    --story-height: clamp(160px, 24svh, 220px);
+    --art: clamp(230px, 33svh, 340px);
     padding: 20px 5%;
     gap: 16px;
     border-radius: 22px;
   }
-  .explanation {
+  .copy {
     font-size: 16px;
   }
+  .lesson h2 {
+    font-size: clamp(26px, 7.6vw, 36px);
+    margin-bottom: 8px;
+  }
+  .key b {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+  }
+  .ending {
+    font-size: clamp(19px, 5.8vw, 28px);
+  }
   .steps {
-    margin: 16px 0;
+    margin: 10px 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .animals button {
+    transition:
+      background 0.15s,
+      border-color 0.15s;
+  }
+  .ring {
+    animation: focus 0.55s ease-out;
+  }
+  .copy [aria-hidden="false"] .ending {
+    animation: enlarge 0.4s 0.18s backwards;
+  }
+  @keyframes focus {
+    from {
+      scale: 2;
+      opacity: 0;
+    }
+  }
+  @keyframes enlarge {
+    from {
+      scale: 0.75;
+      opacity: 0;
+    }
+  }
   .scene {
     animation: appear 0.35s;
   }
