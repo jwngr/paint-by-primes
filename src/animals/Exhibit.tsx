@@ -33,30 +33,6 @@ function PreviousFrame({ children }: { children: ComponentChildren }) {
   ) : null;
 }
 
-function Counter({ before, after }: { before: string; after: string }) {
-  return (
-    <div class={styles.counter} aria-hidden="true">
-      {Array.from(after, (d, i) => {
-        const changed = d !== before[i];
-        return (
-          <span key={i} class={changed ? styles.flip : undefined}>
-            <i>
-              {changed && (
-                <>
-                  <b>{before[i]}</b>
-                  <b>{(Number(d) + 8) % 10}</b>
-                  <b>{(Number(d) + 9) % 10}</b>
-                </>
-              )}
-              <b>{d}</b>
-            </i>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 function PrimeDetails({
   painting,
   name,
@@ -112,6 +88,8 @@ export function Exhibit({ digit, painting, step, go }: Props) {
   const start = Math.max(0, changes[0] - 1);
   const before = pixels.slice(start);
   const after = digits.slice(start);
+  const focusX = (100 * (painting.width - after.length / 2)) / painting.width;
+  const focusY = (100 * (painting.height - 0.5)) / painting.height;
   // The owl and elephant have a secondary color before their body color.
   const accent = palette[digit === 0 || digit === 5 ? 3 : 2];
   const slides = [
@@ -165,7 +143,13 @@ export function Exhibit({ digit, painting, step, go }: Props) {
             {animal}
           </button>
         ) : (
-          <div class={styles.art}>
+          <div
+            class={styles.art}
+            style={{
+              "--focus-x": `${focusX}%`,
+              "--focus-y": `${focusY}%`,
+            }}
+          >
             {!prime && (
               <PreviousFrame>
                 {step === 1 ? (
@@ -192,14 +176,18 @@ export function Exhibit({ digit, painting, step, go }: Props) {
                       gridRow: Math.floor(i / painting.width) + 1,
                     }}
                   >
-                    {digits[i]}
+                    <span class={styles.reel}>
+                      <b>{pixels[i]}</b>
+                      <b>{(Number(digits[i]) + 8) % 10}</b>
+                      <b>{(Number(digits[i]) + 9) % 10}</b>
+                      <b>{digits[i]}</b>
+                    </span>
                   </mark>
                 ))}
               </div>
             )}
           </div>
         )}
-        {prime && <Counter before={before} after={after} />}
       </div>
       <div class={styles.caption} aria-live="polite">
         {slides.map(({ title, body }, i) => (
