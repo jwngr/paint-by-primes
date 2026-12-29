@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { draw, type Painting } from "../painting/render";
-import { Animal, animals } from "./art";
+import { Animal, animals } from "./Animal";
 import styles from "./Poster.module.css";
 
 // Start with the cat and seahorse, then visit every other digit once.
@@ -15,20 +15,23 @@ function Header() {
     );
   });
   const pet = (digit: number) => (
-    <span aria-hidden="true" class={styles.pet}>
+    <button
+      aria-label={"Prod the " + animals[digit].name.toLowerCase()}
+      class={styles.pet}
+    >
       <Animal digit={digit} />
-    </span>
+    </button>
   );
   return (
     <header class={styles.header}>
       <a href="#story">How it works</a>
-      <a class={styles.brand} href="#">
+      <div class={styles.brand}>
         {pet(pets[0])}
         {pet(pets[1])}
-        <strong>Paint by Primes</strong>
+        <a href="#">Paint by Primes</a>
         {pet(pets[2])}
         {pet(pets[3])}
-      </a>
+      </div>
       <a href="#studio">Make your own ↗</a>
     </header>
   );
@@ -98,36 +101,43 @@ export function Poster({
         <h1 aria-live={playing ? "off" : "polite"}>
           This <span>{name}</span> <span>is a prime.</span>
         </h1>
-        <button
-          class={styles.giant}
-          aria-pressed={revealed}
-          aria-label={
-            revealed
-              ? "Show the " + name + " illustration"
-              : "See the digits of the " + name
-          }
-          onClick={() => {
-            play(false);
-            reveal(!revealed);
-          }}
-        >
-          <span key={digit} class={styles.picture}>
-            {revealed ? (
-              <Digits painting={painting} />
-            ) : (
+        <div class={styles.giant}>
+          {!revealed && (
+            <button
+              key={digit}
+              class={styles.picture}
+              aria-label={"Prod the " + name.toLowerCase()}
+              onClick={() => play(false)}
+            >
               <Animal digit={digit} />
-            )}
-          </span>
-          {revealed ? (
-            <span class={styles.back}>Back to art ↺</span>
-          ) : (
-            <span class={styles.burst}>
-              See the
-              <br />
-              digits!
-            </span>
+            </button>
           )}
-        </button>
+          <button
+            class={revealed ? styles.revealed : styles.burst}
+            aria-label={
+              revealed
+                ? "Show the " + name + " illustration"
+                : "See the digits of the " + name
+            }
+            onClick={() => {
+              play(false);
+              reveal(!revealed);
+            }}
+          >
+            {revealed ? (
+              <>
+                <Digits painting={painting} />
+                <span class={styles.back}>Back to art ↺</span>
+              </>
+            ) : (
+              <>
+                See the
+                <br />
+                digits!
+              </>
+            )}
+          </button>
+        </div>
         <div class={styles.controls}>
           <button aria-label="Previous animal" onClick={() => move(-1)}>
             ←

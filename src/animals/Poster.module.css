@@ -23,7 +23,7 @@
 .header a:last-child {
   justify-self: end;
 }
-.header a:not(.brand):hover {
+.header > a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -32,7 +32,7 @@
   align-items: center;
   gap: 0.22vw;
 }
-.brand strong {
+.brand a {
   font: 680 clamp(23px, 2.2vw, 40px) var(--serif);
   letter-spacing: -0.055em;
   margin-inline: 0.55vw;
@@ -44,9 +44,6 @@
   display: block;
   width: 100%;
   overflow: visible;
-}
-.pet:hover {
-  --eye-open: 1;
 }
 .stage {
   position: relative;
@@ -84,8 +81,10 @@
   height: 90%;
 }
 .picture,
+.picture > span,
 .picture svg,
-.picture canvas {
+.revealed,
+.revealed canvas {
   width: 100%;
   height: 100%;
   display: block;
@@ -94,11 +93,8 @@
 .picture svg {
   transform: rotate(11deg);
 }
-.giant:is(:hover, :focus-visible) {
-  --eye-open: 1;
-}
-.giant:is(:hover, :focus-visible) .picture svg {
-  transform: rotate(6deg) scale(1.035);
+.burst:is(:hover, :focus-visible) {
+  background: #13120f;
 }
 .burst {
   position: absolute;
@@ -150,7 +146,7 @@
   line-height: 1;
   letter-spacing: -0.05em;
 }
-.giant[aria-pressed="true"] {
+.revealed {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-columns: 100%;
@@ -205,45 +201,11 @@
   .picture {
     animation: arrive 0.38s ease-out;
   }
-  .picture svg {
-    transition: transform 0.3s ease;
-  }
+
   @keyframes arrive {
     from {
       transform: translateY(3%) rotate(-4deg);
       opacity: 0;
-    }
-  }
-  .pet svg {
-    animation: wake 13s infinite;
-    transform-origin: center bottom;
-  }
-  .pet:nth-child(2) svg {
-    animation-delay: 7s;
-  }
-  .pet:nth-child(4) svg {
-    animation-delay: 3s;
-  }
-  .pet:nth-child(5) svg {
-    animation-delay: 10s;
-  }
-  @keyframes wake {
-    0%,
-    8%,
-    100% {
-      transform: none;
-    }
-    2% {
-      transform: scale(1.1, 0.85);
-      --eye-open: 1;
-    }
-    4% {
-      transform: translateY(-24%) rotate(10deg);
-      --eye-open: 1;
-    }
-    6% {
-      transform: rotate(-7deg);
-      --eye-open: 1;
     }
   }
 }
@@ -264,7 +226,7 @@
     justify-self: center;
     gap: 3px;
   }
-  .brand strong {
+  .brand a {
     font-size: clamp(19px, 5.6vw, 30px);
     margin-inline: 4px;
   }
