@@ -1,42 +1,16 @@
-# Paint By Primes
+# Paint by Primes
 
-[![Paint By Primes Logo](/website/src/images/logo@2x.png)](https://paintbyprimes.com/)
+Turn a picture into one large probable prime. The site runs locally in the browser, including image processing, search and PNG export.
 
-[Paint By Primes](https://paintbyprimes.com/) is a website which turns any image into a prime number
-which looks like that image.
+## Development
 
-TODO: add gif which explains what this does in a visual manner
+Use Node 22.12+ and run `npm ci`, then `npm run dev`. Run `npm test` for the data and image processing checks. Run `npm run build` and serve `dist/` at the site root. No API or environment variables are required.
 
-## Table of Contents
+## How it fits together
 
-- [Documentation](#documentation)
-- [Inspiration](#inspiration)
-- [Resources](#resources)
-- [Contributing](#contributing)
+- `src/animals` owns the ten SVG characters, their 33 × 44 digit grids and the walkthrough.
+- `src/painting` draws a grid, handles zoom and pan, displays the full number and exports PNGs. Each painting has a width, height, color palette, pixel indices and decimal digits. Pixel indices and digits are separate strings in row order so changing the number preserves the picture.
+- `src/studio` samples a local image, assigns up to ten colors and searches within 10,000 of its number in a Web Worker. GMP tests candidates in order of fewest changed digits, preferring edits farther right. Results are probable primes. A search can fail within this finite range.
+- `src/gallery/catalog.json` lists the original images and credits. Each matching file in `public/art` contains precomputed paintings ordered by increasing size. The slider uses every entry, so different pieces can have different steps. The original image opens in the studio.
 
-## Documentation
-
-- [Local Setup](.github/CONTRIBUTING.md) - How to set up your local machine to run your own version
-  of Paint By Primes.
-- [Server Setup](./docs/server.md) - How to set up a web server to run a production
-  version of the Paint By Primes website.
-
-## Inspiration
-
-- [Trinity Hall Prime](https://www.youtube.com/watch?v=fQQ8IiTWHhg) by Numberphile
-- [Corpus Christi Prime](https://friendlyfieldsandopenmaps.com/2017/09/08/the-corpus-christi-prime/) by JR Hodkinson
-- [Does there exist a prime number whose representation on a phone screen looks like a giraffe?](https://www.reddit.com/r/math/comments/7qpfls/does_there_exist_a_prime_number_whose/) by AlmostNever on Reddit
-- [Prime Portraits](http://archive.bridgesmathart.org/2016/bridges2016-359.pdf) by Zachary Abel
-- [Painting By Prime Number](http://www.pinchofintelligence.com/painting-by-prime-number/) by Roland Meertens
-- [jorants/PrimeImage](https://github.com/jorants/PrimeImage) by Joran van Apeldoorn
-- [Images created from prime numbers](http://www.gef.free.fr/oulipo34.html#date060120) by Gilles Esposito-Farese ([Hacker News discussion](https://news.ycombinator.com/item?id=22031001))
-
-## Resources
-
-- [Integer Factorization Calculator](https://www.alpertron.com.ar/ECM.HTM) by Dario Alpern
-- [Prime Number Generation in Rust](https://medium.com/snips-ai/prime-number-generation-2a02f28508ff) by Mario Cornejo
-
-## Contributing
-
-Contributions to the project are welcome! See the [contribution page](./.github/CONTRIBUTING.md) for
-details on how to get everything set up in your local environment.
+The initial gallery uses existing outputs from the local prototype/prime-exhibit branch. The nine targets are 256, 625, 1,024, 1,600, 2,500, 3,969, 6,000, 8,000 and 12,000 digits. Actual lengths vary with aspect ratio. No searches run on page load or slider movement.

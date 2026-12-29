@@ -1,0 +1,131 @@
+#animals {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 1%;
+  margin: 65px 0 38px;
+}
+#animals svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  transition: transform 0.25s;
+}
+#animals a:is(:hover, :focus-visible) svg {
+  transform: translateY(-10%) rotate(-5deg) scale(1.12);
+}
+:is(#animals a, .scene):is(:hover, :focus-visible) .awake {
+  opacity: 1;
+}
+:is(#animals a, .scene):is(:hover, :focus-visible) .lid {
+  opacity: 0;
+}
+#story {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  background: #fff6d7;
+  border-radius: 34px;
+  min-height: 540px;
+  padding: 50px 6%;
+  gap: 7%;
+}
+.scene {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.scene svg {
+  height: 350px;
+  max-width: 100%;
+}
+.scene .viewport {
+  height: 350px;
+  background: none;
+}
+.scene pre,
+.scene .tools {
+  width: 100%;
+}
+.scene .tools {
+  justify-content: center;
+}
+.lesson h2 {
+  font-size: clamp(36px, 4.5vw, 60px);
+}
+#explanation {
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 26em;
+}
+.key,
+.actions,
+.steps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.key {
+  margin: 15px 0;
+}
+.key b {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid #22191122;
+}
+.steps {
+  margin: 32px 0 24px;
+}
+.steps button {
+  border-top: 3px solid #27190827;
+  flex: 1;
+  padding: 9px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #70634b;
+}
+.steps button[aria-pressed="true"] {
+  border-color: #231b14;
+  color: #231b14;
+}
+.ending {
+  font: bold 22px monospace;
+  margin-top: 12px;
+}
+mark {
+  background: #ffb42e;
+}
+@media (max-width: 760px) {
+  #animals {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px 3%;
+    margin: 38px auto 26px;
+    max-width: 460px;
+  }
+  #story {
+    grid-template-columns: 100%;
+    padding: 25px 5%;
+    gap: 24px;
+    border-radius: 22px;
+  }
+  .scene svg,
+  .scene .viewport {
+    height: 240px;
+  }
+  #explanation {
+    font-size: 16px;
+  }
+  .steps {
+    margin: 16px 0;
+  }
+}
+.scene {
+  grid-template-columns: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #animals svg {
+    transition: none;
+  }
+}

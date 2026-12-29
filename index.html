@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Paint by Primes</title>
+    <link rel="icon" href="/mark.svg" />
+    <meta
+      name="description"
+      content="Zoom into pictures made of prime numbers and turn your own photos into digit art in your browser."
+    />
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="#"
+        ><img src="/mark.svg" alt="" />Paint by Primes</a
+      >
+      <nav>
+        <a href="#story">How it works</a><a href="#gallery">Gallery</a
+        ><a href="#inspiration">Inspiration</a>
+      </nav>
+      <a class="button" href="#studio">Make your own <span>↗</span></a>
+    </header>
+    <main>
+      <section class="hero wrap">
+        <h1>What does a <em>prime number</em> look like?</h1>
+        <p>Each of these animals is a single, 1,452-digit prime number.</p>
+        <div id="animals" aria-label="Choose an animal"></div>
+        <a class="hint" href="#story"
+          >Pick an animal to see how <span>↓</span></a
+        >
+      </section>
+      <section id="story" class="wrap">
+        <div class="scene"></div>
+        <div class="lesson">
+          <small>How it works</small>
+          <h2></h2>
+          <div id="explanation" aria-live="polite"></div>
+          <div class="steps"></div>
+          <div class="actions">
+            <button id="prev" aria-label="Previous step">←</button
+            ><button class="button" id="next"></button>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block" id="studio">
+        <small>Make your own</small>
+        <h2>Paint a prime</h2>
+        <p>Choose a picture. Everything stays in your browser.</p>
+        <div id="drop">
+          <label class="button"
+            >Choose an image<input type="file" accept="image/*"
+          /></label>
+          <p>or drop it here</p>
+          <button class="link" id="example">Try The Great Wave</button>
+        </div>
+        <div id="editor" hidden>
+          <div class="preview"></div>
+          <div class="settings">
+            <h3></h3>
+            <button class="link" id="replace">Choose another image</button>
+            <label
+              >Picture size <output></output
+              ><input type="range" min="0" max="5" value="2"
+            /></label>
+            <div id="palette"></div>
+            <p id="status" role="status"></p>
+            <button class="button" id="search">Find a prime</button>
+          </div>
+        </div>
+      </section>
+      <section class="wrap block" id="gallery">
+        <small>Gallery</small>
+        <h2>Look closer</h2>
+        <p>
+          Slide from a few hundred digits to twelve thousand. Zoom in to read
+          them.
+        </p>
+        <div id="collection"></div>
+      </section>
+    </main>
+    <footer class="wrap" id="inspiration">
+      <div>
+        <small>Inspiration</small>
+        <h2>Where it started</h2>
+        <p>
+          Can a prime number look like a giraffe? That question and these
+          experiments with pictures and numbers inspired Paint by Primes.
+        </p>
+      </div>
+      <div class="links">
+        <a
+          href="https://www.reddit.com/r/math/comments/7qpfls/does_there_exist_a_prime_number_whose/"
+          >The giraffe question · r/math ↗</a
+        >
+        <a href="https://www.youtube.com/watch?v=fQQ8IiTWHhg"
+          >Trinity Hall Prime · Numberphile ↗</a
+        >
+        <a
+          href="https://friendlyfieldsandopenmaps.com/2017/09/08/the-corpus-christi-prime/"
+          >Corpus Christi Prime · JR Hodkinson ↗</a
+        >
+        <a href="https://archive.bridgesmathart.org/2016/bridges2016-359.pdf"
+          >Prime Portraits · Zachary Abel ↗</a
+        >
+        <a href="https://www.pinchofintelligence.com/painting-by-prime-number/"
+          >Painting by Prime Number · Roland Meertens ↗</a
+        >
+      </div>
+      <p class="note">
+        A note on the math — We use probabilistic primality tests. The large
+        numbers here are probable primes, without a formal proof.
+      </p>
+    </footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
