@@ -1,5 +1,6 @@
 import { Eye } from "./Eye";
 import {
+  opacity,
   bell,
   smooth,
   pulse,
@@ -53,14 +54,15 @@ function armPath(i: number, t: number, attention: number, leap: number) {
   // Keep the tips outside the belly, carrying a slow ripple along the row.
   const wave = t * 0.66 - i * 0.82;
   const fan = attention * 4 + leap * 9;
-  const tipX = x + side * ([86, 42, 30, 9][pair] + fan) + 8 * sin(wave);
+  const ripple = sin(wave);
+  const tipX = x + side * ([86, 42, 30, 9][pair] + fan) + 8 * ripple;
   const tipY = [564, 616, 665, 650][pair] + 6 * sin(wave + 0.9) + fan * 0.5;
-  return `M${x} ${y} Q${x + side * 24} ${tipY + 61 - pair * 15 + 7 * sin(wave)} ${tipX} ${tipY}`;
+  return `M${x} ${y} Q${x + side * 24} ${tipY + 61 - pair * 15 + 7 * ripple} ${tipX} ${tipY}`;
 }
 
 function scatter(parts: Parts, v: Variation, age: number, lift: number) {
   const active = age > 0.06 && age < 1.5;
-  parts.ink.setAttribute("opacity", active ? "1" : "0");
+  opacity(parts.ink, Number(active));
   if (!active) return;
   v.ink.forEach((p, i) => {
     const u = (age - p.delay) / (p.end - p.delay);

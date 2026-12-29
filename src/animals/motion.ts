@@ -75,6 +75,11 @@ export function variation(digit: number) {
 
 export type Variation = ReturnType<typeof variation>;
 export type Parts = Record<string, SVGElement>;
+export function opacity(part: SVGElement, value: number) {
+  const next = String(value);
+  if (part.getAttribute("opacity") !== next) part.setAttribute("opacity", next);
+}
+
 export function place(
   part: SVGElement,
   x: number,
@@ -125,6 +130,7 @@ export function flap(
 
 export type Motion = {
   parts: Parts;
+  changed: (key: string, value: number | boolean) => boolean;
   pose: (part: string, transform: string) => void;
   body: { lift: number; tilt: number; stretch: number; sway: number };
   variant: Variation;
