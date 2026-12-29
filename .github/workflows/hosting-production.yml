@@ -2,7 +2,7 @@ name: Firebase production
 
 on:
   push:
-    branches: [master]
+    branches: [main]
 
 concurrency: hosting-production
 
