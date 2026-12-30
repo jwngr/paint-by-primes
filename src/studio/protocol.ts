@@ -5,15 +5,22 @@ export type SearchMessage =
   | { type: "error"; message: string };
 
 export type WorkerRequest =
-  | { type: "search"; input: string }
-  | { type: "prepare"; input: string }
-  | { type: "init"; input: string }
-  | { type: "test"; index: number; offset: number; reps: number }
-  | { type: "verify"; index: number; offset: number; bases: number[] };
+  | { type: "search"; job: number; input: string }
+  | {
+      type: "sieve";
+      job: number;
+      input: string;
+      min: number;
+      max: number;
+      lo: number;
+      hi: number;
+    }
+  | { type: "screen"; job: number; index: number; offset: number }
+  | { type: "bpsw"; job: number; index: number; offset: number }
+  | { type: "verify"; job: number; index: number; offset: number; base: number };
 
 export type WorkerResponse =
-  | SearchMessage
-  | { type: "ready" }
-  | { type: "prepared"; offsets: Int32Array }
-  | { type: "tested"; index: number; probablePrime: boolean }
-  | { type: "verified"; index: number; passed: boolean };
+  | (SearchMessage & { job?: number })
+  | { type: "sieved"; job: number; mask: Uint8Array }
+  | { type: "screened"; job: number; index: number; passed: boolean }
+  | { type: "verified"; job: number; index: number; passed: boolean };

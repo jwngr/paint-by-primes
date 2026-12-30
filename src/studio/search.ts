@@ -14,7 +14,6 @@ let cachedPrimes = new Uint32Array(0);
 function getPrimesUpTo(limit: number): Uint32Array {
   if (limit < 2) return new Uint32Array(0);
   if (limit <= cachedPrimeLimit) {
-    // Binary search for the first prime > limit.
     let lo = 0;
     let hi = cachedPrimes.length;
     while (lo < hi) {
@@ -52,8 +51,45 @@ function getPrimesUpTo(limit: number): Uint32Array {
   return primes;
 }
 
-// Scale sieve depth with digit count: deeper sieving takes tens of milliseconds
-// via a remainder tree and eliminates hundreds of expensive primality tests.
+// L1/L2-cache-friendly segmented odd-only sieve returning primes in [lo, hi].
+export function primesInRange(lo: number, hi: number): Uint32Array {
+  if (hi < 2 || lo > hi) return new Uint32Array(0);
+  if (lo <= 2 && hi <= cachedPrimeLimit) return getPrimesUpTo(hi);
+
+  const out: number[] = [];
+  if (lo <= 2 && hi >= 2) out.push(2);
+  const start = lo <= 3 ? 3 : lo | 1;
+  if (start > hi) return new Uint32Array(out);
+
+  const root = Math.floor(Math.sqrt(hi));
+  const small = getPrimesUpTo(root);
+  // 65,536 odd slots covers a span of 131,072 integers per segment (~64 KB).
+  const SEG = 65536;
+  const seg = new Uint8Array(SEG);
+
+  for (let segLo = start; segLo <= hi; segLo += SEG * 2) {
+    const segHi = Math.min(hi, segLo + SEG * 2 - 2);
+    const count = ((segHi - segLo) >>> 1) + 1;
+    seg.fill(0, 0, count);
+    // Start at index 1 to skip prime 2 (segment only holds odd numbers).
+    for (let i = 1; i < small.length; i++) {
+      const p = small[i];
+      const p2 = p * p;
+      if (p2 > segHi) break;
+      let first = p2 >= segLo ? p2 : Math.ceil(segLo / p) * p;
+      if ((first & 1) === 0) first += p;
+      for (let m = (first - segLo) >>> 1; m < count; m += p) {
+        seg[m] = 1;
+      }
+    }
+    for (let i = 0; i < count; i++) {
+      if (!seg[i]) out.push(segLo + (i << 1));
+    }
+  }
+  return new Uint32Array(out);
+}
+
+// Scale single-worker sieve depth with digit count.
 function chooseSieveLimit(input: string, max: number): number {
   const len = input.length;
   if (len <= 10) {
@@ -66,9 +102,17 @@ function chooseSieveLimit(input: string, max: number): number {
   return 5000000;
 }
 
+// Deeper sieve limits when work is split across the parallel worker pool.
+export function chooseParallelSieveLimit(length: number): number {
+  if (length <= 600) return 500000;
+  if (length <= 1200) return 2000000;
+  if (length <= 2200) return 8000000;
+  return 20000000;
+}
+
 // Clamp the interval to the original digit count, including across long
 // runs of zeros or nines. Only the final, bounded offsets must fit a number.
-function getSearchBounds(input: string) {
+export function getSearchBounds(input: string) {
   const n = BigInt(input);
   const first = 10n ** BigInt(input.length - 1);
   // The smallest one-digit prime candidate is 2.
@@ -151,34 +195,15 @@ type ProductNode = {
   right?: ProductNode;
 };
 
-function sieveInterval(
+function sievePrimesIntoMask(
   gmp: GMPFunctions,
   start: number,
-  input: string,
   min: number,
-  max: number,
-): Uint8Array {
-  const composite = new Uint8Array(max - min + 1);
-  const limit = chooseSieveLimit(input, max);
-  const primes = getPrimesUpTo(limit);
-  if (primes.length === 0) return composite;
-
-  const isShort = input.length <= 10;
-  if (isShort) {
-    const numericInput = Number(input);
-    for (let i = 0; i < primes.length; i++) {
-      const prime = primes[i];
-      const remainder = gmp.mpz_fdiv_ui(start, prime);
-      let first = (-remainder - min) % prime;
-      if (first < 0) first += prime;
-      // For short inputs, begin at prime squared so the prime itself stays eligible.
-      first = Math.max(first, prime * prime - numericInput - min);
-      for (let index = first; index < composite.length; index += prime) {
-        composite[index] = 1;
-      }
-    }
-    return composite;
-  }
+  primes: Uint32Array,
+  composite: Uint8Array,
+  useTree: boolean,
+) {
+  if (primes.length === 0) return;
 
   const { prods, starts, ends } = packPrimesU32(primes);
   const groupCount = prods.length;
@@ -197,12 +222,11 @@ function sieveInterval(
     }
   }
 
-  // For modest inputs, packed 32-bit mpz_fdiv_ui beats product-tree overhead.
-  if (input.length <= 100 || groupCount <= 64) {
+  if (!useTree || groupCount <= 64) {
     for (let g = 0; g < groupCount; g++) {
       markGroup(g, gmp.mpz_fdiv_ui(start, prods[g]));
     }
-    return composite;
+    return;
   }
 
   // Remainder tree over chunks of 512 packed u32 products (~16K bits per chunk).
@@ -263,13 +287,59 @@ function sieveInterval(
       freeAll();
     }
   }
+}
 
+// Sieve a slice of primes [lo, hi] against [start + min, start + max] for large
+// inputs (where every candidate is strictly larger than hi^2).
+export function sieveRange(
+  gmp: GMPFunctions,
+  start: number,
+  min: number,
+  max: number,
+  lo: number,
+  hi: number,
+): Uint8Array {
+  const composite = new Uint8Array(max - min + 1);
+  const primes = primesInRange(lo, hi);
+  sievePrimesIntoMask(gmp, start, min, primes, composite, true);
+  return composite;
+}
+
+function sieveInterval(
+  gmp: GMPFunctions,
+  start: number,
+  input: string,
+  min: number,
+  max: number,
+): Uint8Array {
+  const composite = new Uint8Array(max - min + 1);
+  const limit = chooseSieveLimit(input, max);
+  const primes = getPrimesUpTo(limit);
+  if (primes.length === 0) return composite;
+
+  if (input.length <= 10) {
+    const numericInput = Number(input);
+    for (let i = 0; i < primes.length; i++) {
+      const prime = primes[i];
+      const remainder = gmp.mpz_fdiv_ui(start, prime);
+      let first = (-remainder - min) % prime;
+      if (first < 0) first += prime;
+      // For short inputs, begin at prime squared so the prime itself stays eligible.
+      first = Math.max(first, prime * prime - numericInput - min);
+      for (let index = first; index < composite.length; index += prime) {
+        composite[index] = 1;
+      }
+    }
+    return composite;
+  }
+
+  sievePrimesIntoMask(gmp, start, min, primes, composite, input.length > 100);
   return composite;
 }
 
 export type Candidate = { digits: string; offset: number };
 
-function validateInput(input: string) {
+export function validateInput(input: string) {
   if (input.length > maxDigits || !/^[1-9][0-9]*$/.test(input)) {
     throw new RangeError(
       "Expected 1 to " + maxDigits + " digits without a leading zero.",
@@ -340,8 +410,96 @@ export function rankCandidates(input: string, candidates: Candidate[]) {
   return ranked.map(({ digits, offset, edits }) => ({ digits, offset, edits }));
 }
 
-// Compute ranked candidate offsets directly without retaining full digit strings.
-// Used by both findNearbyPrime and the multi-worker browser search pool.
+// Rank surviving offsets from a composite mask without allocating full digit strings.
+export function rankOffsetsFromMask(
+  input: string,
+  min: number,
+  max: number,
+  composite: Uint8Array,
+): Int32Array {
+  const len = input.length;
+  type RankedOffset = {
+    offset: number;
+    edits: number;
+    firstDiff: number;
+    suffix: string;
+  };
+  const items: RankedOffset[] = [];
+
+  for (let offset = min; offset <= max; offset++) {
+    if (composite[offset - min]) continue;
+    if (offset === 0) {
+      items.push({ offset: 0, edits: 0, firstDiff: len, suffix: "" });
+      continue;
+    }
+
+    const changed: number[] = [];
+    let i = len - 1;
+    if (offset > 0) {
+      let carry = offset;
+      while (carry > 0 && i >= 0) {
+        const sum = input.charCodeAt(i) - 48 + carry;
+        changed.push(sum % 10);
+        carry = (sum / 10) | 0;
+        i--;
+      }
+    } else {
+      let borrow = -offset;
+      while (borrow > 0 && i >= 0) {
+        const diff = input.charCodeAt(i) - 48 - borrow;
+        if (diff >= 0) {
+          changed.push(diff);
+          borrow = 0;
+        } else {
+          const q = ((-diff + 9) / 10) | 0;
+          changed.push(diff + q * 10);
+          borrow = q;
+        }
+        i--;
+      }
+    }
+
+    const startPos = i + 1;
+    let edits = 0;
+    let firstDiff = len;
+    let suffix = "";
+    for (let j = changed.length - 1; j >= 0; j--) {
+      const d = changed[j];
+      const pos = startPos + (changed.length - 1 - j);
+      suffix += d;
+      if (d !== input.charCodeAt(pos) - 48) {
+        if (edits === 0) firstDiff = pos;
+        edits++;
+      }
+    }
+    items.push({ offset, edits, firstDiff, suffix });
+  }
+
+  items.sort((a, b) => {
+    if (a.edits !== b.edits) return a.edits - b.edits;
+    const startIdx = a.firstDiff < b.firstDiff ? a.firstDiff : b.firstDiff;
+    const aStart = len - a.suffix.length;
+    const bStart = len - b.suffix.length;
+    for (let i = startIdx; i < len; i++) {
+      const ca =
+        i >= aStart ? a.suffix.charCodeAt(i - aStart) : input.charCodeAt(i);
+      const cb =
+        i >= bStart ? b.suffix.charCodeAt(i - bStart) : input.charCodeAt(i);
+      if (ca === cb) continue;
+      const ci = input.charCodeAt(i);
+      if (ca === ci) return -1;
+      if (cb === ci) return 1;
+    }
+    return Math.abs(a.offset) - Math.abs(b.offset) || b.offset - a.offset;
+  });
+
+  const offsets = new Int32Array(items.length);
+  for (let i = 0; i < items.length; i++) {
+    offsets[i] = items[i].offset;
+  }
+  return offsets;
+}
+
 export function generateRankedOffsets(
   gmp: GMPFunctions,
   input: string,
@@ -358,89 +516,7 @@ export function generateRankedOffsets(
 
   try {
     const composite = sieveInterval(gmp, start, input, min, max);
-    const len = input.length;
-
-    type RankedOffset = {
-      offset: number;
-      edits: number;
-      firstDiff: number;
-      suffix: string;
-    };
-    const items: RankedOffset[] = [];
-
-    for (let offset = min; offset <= max; offset++) {
-      if (composite[offset - min]) continue;
-      if (offset === 0) {
-        items.push({ offset: 0, edits: 0, firstDiff: len, suffix: "" });
-        continue;
-      }
-
-      // Compute only the trailing changed digits for ranking.
-      const changed: number[] = [];
-      let i = len - 1;
-      if (offset > 0) {
-        let carry = offset;
-        while (carry > 0 && i >= 0) {
-          const sum = input.charCodeAt(i) - 48 + carry;
-          changed.push(sum % 10);
-          carry = (sum / 10) | 0;
-          i--;
-        }
-      } else {
-        let borrow = -offset;
-        while (borrow > 0 && i >= 0) {
-          const diff = input.charCodeAt(i) - 48 - borrow;
-          if (diff >= 0) {
-            changed.push(diff);
-            borrow = 0;
-          } else {
-            const q = ((-diff + 9) / 10) | 0;
-            changed.push(diff + q * 10);
-            borrow = q;
-          }
-          i--;
-        }
-      }
-
-      const startPos = i + 1;
-      let edits = 0;
-      let firstDiff = len;
-      let suffix = "";
-      for (let j = changed.length - 1; j >= 0; j--) {
-        const d = changed[j];
-        const pos = startPos + (changed.length - 1 - j);
-        suffix += d;
-        if (d !== input.charCodeAt(pos) - 48) {
-          if (edits === 0) firstDiff = pos;
-          edits++;
-        }
-      }
-      items.push({ offset, edits, firstDiff, suffix });
-    }
-
-    items.sort((a, b) => {
-      if (a.edits !== b.edits) return a.edits - b.edits;
-      const startIdx = a.firstDiff < b.firstDiff ? a.firstDiff : b.firstDiff;
-      const aStart = len - a.suffix.length;
-      const bStart = len - b.suffix.length;
-      for (let i = startIdx; i < len; i++) {
-        const ca =
-          i >= aStart ? a.suffix.charCodeAt(i - aStart) : input.charCodeAt(i);
-        const cb =
-          i >= bStart ? b.suffix.charCodeAt(i - bStart) : input.charCodeAt(i);
-        if (ca === cb) continue;
-        const ci = input.charCodeAt(i);
-        if (ca === ci) return -1;
-        if (cb === ci) return 1;
-      }
-      return Math.abs(a.offset) - Math.abs(b.offset) || b.offset - a.offset;
-    });
-
-    const offsets = new Int32Array(items.length);
-    for (let i = 0; i < items.length; i++) {
-      offsets[i] = items[i].offset;
-    }
-    return offsets;
+    return rankOffsetsFromMask(input, min, max, composite);
   } finally {
     if (ownStart) {
       gmp.mpz_clear(start);
@@ -450,7 +526,7 @@ export function generateRankedOffsets(
 }
 
 // Single strong probable prime (Miller-Rabin) test for an odd integer n > 3
-// with an unsigned 32-bit base. Used to parallelize extra confirmation rounds.
+// with an unsigned 32-bit base.
 export function millerRabinBase(
   gmp: GMPFunctions,
   n: number,
@@ -467,7 +543,6 @@ export function millerRabinBase(
 
   try {
     gmp.mpz_sub_ui(n1, n, 1);
-    // Reduce base mod n in case n is tiny.
     gmp.mpz_fdiv_r(base, base, n);
     if (gmp.mpz_cmp_ui(base, 1) <= 0 || gmp.mpz_cmp(base, n1) === 0) {
       return true;
