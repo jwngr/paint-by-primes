@@ -10,7 +10,18 @@ import {
 } from "./search";
 
 const PARALLEL_MIN_DIGITS = 400;
-const MAX_WORKERS = 16;
+const WARM_IDLE_MS = 20000;
+
+function choosePoolSize(inputLength: number): number {
+  if (inputLength < PARALLEL_MIN_DIGITS) return 1;
+  const cores = navigator.hardwareConcurrency || 4;
+  // Leave headroom for the OS and browser UI thread.
+  const available = Math.max(1, cores - (cores >= 8 ? 2 : 1));
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  // Cap worker count on low-RAM devices and browsers without deviceMemory (e.g. Safari).
+  const cap = mem === undefined ? 8 : mem <= 4 ? 4 : mem >= 8 ? 12 : 6;
+  return Math.min(available, cap);
+}
 
 function randomMrBases(count: number): number[] {
   const seen = new Set<number>();
@@ -36,14 +47,33 @@ export function usePrimeSearch() {
   const [search, setSearch] = useState<SearchMessage>();
   const activeWorkers = useRef<Worker[]>([]);
   const warmWorkers = useRef<Worker[]>([]);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const jobId = useRef(0);
+
+  function clearIdleTimer() {
+    if (idleTimer.current !== null) {
+      clearTimeout(idleTimer.current);
+      idleTimer.current = null;
+    }
+  }
+
+  function releaseWarmWorkers() {
+    clearIdleTimer();
+    for (const w of warmWorkers.current) w.terminate();
+    warmWorkers.current = [];
+  }
+
+  function scheduleWarmCleanup() {
+    clearIdleTimer();
+    if (warmWorkers.current.length === 0) return;
+    idleTimer.current = setTimeout(releaseWarmWorkers, WARM_IDLE_MS);
+  }
 
   function terminateAll() {
     jobId.current++;
     for (const w of activeWorkers.current) w.terminate();
-    for (const w of warmWorkers.current) w.terminate();
     activeWorkers.current = [];
-    warmWorkers.current = [];
+    releaseWarmWorkers();
   }
 
   useEffect(() => terminateAll, []);
@@ -54,6 +84,7 @@ export function usePrimeSearch() {
   }
 
   function acquireWorkers(count: number): Worker[] {
+    clearIdleTimer();
     const acquired: Worker[] = [];
     while (acquired.length < count && warmWorkers.current.length > 0) {
       acquired.push(warmWorkers.current.pop()!);
@@ -71,6 +102,7 @@ export function usePrimeSearch() {
 
   function start(input: string) {
     // Cancel any in-flight active workers immediately, but keep idle warm workers.
+    clearIdleTimer();
     jobId.current++;
     for (const w of activeWorkers.current) w.terminate();
     activeWorkers.current = [];
@@ -81,10 +113,7 @@ export function usePrimeSearch() {
       message: "Search failed. Try refreshing the page.",
     };
 
-    const poolSize =
-      input.length >= PARALLEL_MIN_DIGITS
-        ? Math.min(Math.max(1, navigator.hardwareConcurrency || 4), MAX_WORKERS)
-        : 1;
+    const poolSize = choosePoolSize(input.length);
 
     function finish(message: SearchMessage, idleToKeep?: Worker[]) {
       if (jobId.current !== currentJob) return;
@@ -101,6 +130,7 @@ export function usePrimeSearch() {
         }
       }
       activeWorkers.current = [];
+      scheduleWarmCleanup();
       setSearch(message);
     }
 
