@@ -15,8 +15,8 @@ const WARM_IDLE_MS = 20000;
 function choosePoolSize(inputLength: number): number {
   if (inputLength < PARALLEL_MIN_DIGITS) return 1;
   const cores = navigator.hardwareConcurrency || 4;
-  // Leave headroom for the OS and browser UI thread.
-  const available = Math.max(1, cores - (cores >= 8 ? 2 : 1));
+  // Always leave 2 cores free for the OS and browser UI thread.
+  const available = Math.max(1, cores - 2);
   const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
   // Cap worker count on low-RAM devices and browsers without deviceMemory (e.g. Safari).
   const cap = mem === undefined ? 8 : mem <= 4 ? 4 : mem >= 8 ? 12 : 6;
