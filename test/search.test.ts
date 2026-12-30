@@ -4,8 +4,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { init } from "gmp-wasm/dist/mini.esm.js";
 import {
+  applyDecimalOffset,
   findNearbyPrime,
   generateCandidates,
+  generateRankedOffsets,
+  millerRabinBase,
   rankCandidates,
   firstProbablePrime,
 } from "../src/studio/search";
@@ -125,4 +128,63 @@ test("primality testing respects the supplied order and reports exhaustion", () 
   }));
   assert.equal(firstProbablePrime(binding, candidates.slice(0, 3)), null);
   assert.equal(firstProbablePrime(binding, candidates), "29");
+});
+
+test("applyDecimalOffset matches BigInt arithmetic across carries, borrows and 4000-digit inputs", () => {
+  const cases: [string, number][] = [
+    ["1000", 0],
+    ["1000", 1],
+    ["1000", 999],
+    ["1999", 1],
+    ["2000", -1],
+    ["20000", -9999],
+    ["10999999999", 1],
+    ["11000000000", -1],
+    ["9" + "0".repeat(3999), -10000],
+    ["1" + "9".repeat(3999), 10000],
+    ["5" + "9".repeat(2500) + "0".repeat(1499), -7777],
+    ["5" + "9".repeat(2500) + "0".repeat(1499), 7777],
+  ];
+  for (const [input, offset] of cases) {
+    assert.equal(
+      applyDecimalOffset(input, offset),
+      (BigInt(input) + BigInt(offset)).toString(),
+      `${input} + ${offset}`,
+    );
+  }
+});
+
+test("generateRankedOffsets matches generateCandidates + rankCandidates exactly", () => {
+  const earth = JSON.parse(readFileSync("public/art/earth.json", "utf8"))[0];
+  for (const input of ["90", "100000", "1299999", earth.digits, samples[9].digits]) {
+    const viaStrings = rankCandidates(
+      input,
+      generateCandidates(binding, input),
+    ).map((c) => c.offset);
+    const viaOffsets = Array.from(generateRankedOffsets(binding, input));
+    assert.deepEqual(viaOffsets, viaStrings, `len=${input.length}`);
+  }
+});
+
+test("millerRabinBase accepts primes and rejects composites including Carmichael numbers", () => {
+  const n = binding.mpz_t();
+  binding.mpz_init(n);
+  try {
+    for (const p of ["17", "65537", "2147483647", samples[9].prime]) {
+      binding.mpz_set_string(n, p, 10);
+      for (const base of [2, 3, 5, 7, 11, 13]) {
+        assert.equal(millerRabinBase(binding, n, base), true, `${p} base ${base}`);
+      }
+    }
+    for (const c of ["561", "1105", "1729", "2465", "2821", "6601", samples[9].digits]) {
+      binding.mpz_set_string(n, c, 10);
+      const passesAll = [2, 3, 5, 7, 11, 13].every((base) =>
+        millerRabinBase(binding, n, base),
+      );
+      assert.equal(passesAll, false, `composite ${c}`);
+    }
+  } finally {
+    binding.mpz_clear(n);
+    binding.mpz_t_free(n);
+  }
 });
