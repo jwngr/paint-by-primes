@@ -1,9 +1,10 @@
 import { init } from "gmp-wasm/dist/mini.esm.js";
 import type { GMPFunctions } from "gmp-wasm";
 import {
+  BPSW_REPS,
   findNearbyPrime,
-  generateRankedOffsets,
   millerRabinBase,
+  sieveRange,
 } from "./search";
 import type { WorkerRequest, WorkerResponse } from "./protocol";
 
@@ -47,59 +48,77 @@ function send(message: WorkerResponse, transfer?: Transferable[]) {
 }
 
 globalThis.onmessage = async ({ data }: MessageEvent<WorkerRequest | string>) => {
+  const request: WorkerRequest =
+    typeof data === "string" ? { type: "search", job: 0, input: data } : data;
   try {
     const gmp = await getGmp();
-    const request: WorkerRequest =
-      typeof data === "string" ? { type: "search", input: data } : data;
 
     switch (request.type) {
       case "search": {
         const digits = findNearbyPrime(gmp, request.input, (checked) =>
-          send({ type: "progress", checked }),
+          send({ type: "progress", job: request.job, checked }),
         );
-        if (digits) send({ type: "result", digits });
+        if (digits) send({ type: "result", job: request.job, digits });
         else
           send({
             type: "error",
+            job: request.job,
             message:
               "No nearby prime was found. Try a different digit mapping or pixel size.",
           });
         break;
       }
-      case "init": {
+      case "sieve": {
         setStart(gmp, request.input);
-        send({ type: "ready" });
+        const mask = sieveRange(
+          gmp,
+          startPtr,
+          request.min,
+          request.max,
+          request.lo,
+          request.hi,
+        );
+        send({ type: "sieved", job: request.job, mask }, [mask.buffer]);
         break;
       }
-      case "prepare": {
-        setStart(gmp, request.input);
-        const offsets = generateRankedOffsets(gmp, request.input, startPtr);
-        send({ type: "prepared", offsets }, [offsets.buffer]);
-        break;
-      }
-      case "test": {
+      case "screen": {
         setCandidate(gmp, request.offset);
-        const probablePrime =
-          gmp.mpz_probab_prime_p(candidatePtr, request.reps) !== 0;
-        send({ type: "tested", index: request.index, probablePrime });
+        const passed = millerRabinBase(gmp, candidatePtr, 2);
+        send({
+          type: "screened",
+          job: request.job,
+          index: request.index,
+          passed,
+        });
+        break;
+      }
+      case "bpsw": {
+        setCandidate(gmp, request.offset);
+        const passed = gmp.mpz_probab_prime_p(candidatePtr, BPSW_REPS) !== 0;
+        send({
+          type: "verified",
+          job: request.job,
+          index: request.index,
+          passed,
+        });
         break;
       }
       case "verify": {
         setCandidate(gmp, request.offset);
-        let passed = true;
-        for (const base of request.bases) {
-          if (!millerRabinBase(gmp, candidatePtr, base)) {
-            passed = false;
-            break;
-          }
-        }
-        send({ type: "verified", index: request.index, passed });
+        const passed = millerRabinBase(gmp, candidatePtr, request.base);
+        send({
+          type: "verified",
+          job: request.job,
+          index: request.index,
+          passed,
+        });
         break;
       }
     }
   } catch {
     send({
       type: "error",
+      job: request.job,
       message:
         "The prime search could not run. Try reloading the page or using another browser.",
     });

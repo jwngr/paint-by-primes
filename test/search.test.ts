@@ -8,9 +8,13 @@ import {
   findNearbyPrime,
   generateCandidates,
   generateRankedOffsets,
+  getSearchBounds,
   millerRabinBase,
+  primesInRange,
   rankCandidates,
+  rankOffsetsFromMask,
   firstProbablePrime,
+  sieveRange,
 } from "../src/studio/search";
 import { samples } from "../src/animals/numbers";
 
@@ -186,5 +190,51 @@ test("millerRabinBase accepts primes and rejects composites including Carmichael
   } finally {
     binding.mpz_clear(n);
     binding.mpz_t_free(n);
+  }
+});
+
+test("primesInRange matches direct trial division across disjoint segments", () => {
+  const limit = 20000;
+  const expectedPrimes: number[] = [];
+  for (let n = 2; n <= limit; n++) if (prime(n)) expectedPrimes.push(n);
+
+  const step = Math.ceil(limit / 7);
+  const segmented: number[] = [];
+  for (let i = 0; i < 7; i++) {
+    const lo = i === 0 ? 2 : i * step + 1;
+    const hi = Math.min(limit, (i + 1) * step);
+    segmented.push(...primesInRange(lo, hi));
+  }
+  assert.deepEqual(segmented, expectedPrimes);
+  assert.deepEqual(Array.from(primesInRange(10, 5)), []);
+  assert.deepEqual(Array.from(primesInRange(2, 2)), [2]);
+});
+
+test("split sieveRange masks merge to the exact same ranked offsets as single-pass sieving", () => {
+  const input = JSON.parse(readFileSync("public/art/earth.json", "utf8"))[0]
+    .digits as string;
+  const { min, max } = getSearchBounds(input);
+  const start = binding.mpz_t();
+  binding.mpz_init(start);
+  try {
+    binding.mpz_set_string(start, input, 10);
+    // Single-pass sieve up to 250,000 (the exact limit for 256-digit inputs).
+    const singlePass = generateRankedOffsets(binding, input, start);
+
+    const limit = 250000;
+    const parts = 4;
+    const step = Math.ceil(limit / parts);
+    const merged = new Uint8Array(max - min + 1);
+    for (let i = 0; i < parts; i++) {
+      const lo = i === 0 ? 2 : i * step + 1;
+      const hi = Math.min(limit, (i + 1) * step);
+      const mask = sieveRange(binding, start, min, max, lo, hi);
+      for (let k = 0; k < mask.length; k++) if (mask[k]) merged[k] = 1;
+    }
+    const splitPass = rankOffsetsFromMask(input, min, max, merged);
+    assert.deepEqual(Array.from(splitPass), Array.from(singlePass));
+  } finally {
+    binding.mpz_clear(start);
+    binding.mpz_t_free(start);
   }
 });
