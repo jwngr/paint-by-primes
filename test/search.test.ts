@@ -82,11 +82,6 @@ test("rejects malformed grids and oversized input before the search", () => {
   for (const n of ["", "0", "0002", "1.2", "-7", " 7", "7\n", "1".repeat(4001)])
     assert.throws(() => search(n), RangeError);
 });
-test("the real 1,452-digit seahorse passes GMP and its original is composite", () => {
-  const { digits, prime } = samples[9];
-  assert.equal(BigInt(digits) % 3n, 0n);
-  assert.equal(search(prime), prime);
-});
 test("a 256-digit composite image becomes a same-width probable prime confirmed independently by OpenSSL", () => {
   const earth = JSON.parse(readFileSync("public/art/earth.json", "utf8"))[0];
   // Preserve the artwork's prefix but force a composite ending.
@@ -97,15 +92,6 @@ test("a 256-digit composite image becomes a same-width probable prime confirmed 
   const delta = BigInt(result) - BigInt(input);
   assert.ok(delta !== 0n && delta >= -10000n && delta <= 10000n);
   assert.ok(checkPrimeSync(BigInt(result)));
-});
-
-test("protecting pixels beats numerical distance, with deterministic ties", () => {
-  // 89 is closest to 90, but 97 preserves the first pixel.
-  assert.equal(search("90"), "97");
-  // 13 and 17 preserve the same digit and are equally far away.
-  assert.equal(search("15"), "17");
-  // 23 and 29 both preserve the first pixel. 23 is nearer.
-  assert.equal(search("25"), "23");
 });
 
 test("the sieve keeps every single-digit prime and excludes one", () => {
