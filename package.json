@@ -13,12 +13,12 @@
     "preact": "^11.3.0"
   },
   "devDependencies": {
-    "@fontsource-variable/fraunces": "^5.2.0",
-    "@fontsource/anton": "^6.0.1",
-    "@types/node": "^22.20.8",
+    "@fontsource-variable/fraunces": "^6.0.4",
+    "@fontsource/anton": "^6.0.3",
+    "@types/node": "^26.6.12",
     "prettier": "^3.6.0",
     "tsx": "^4.23.16",
-    "typescript": "5.9",
+    "typescript": "7.1",
     "vite": "^8.4.5"
   }
 }
